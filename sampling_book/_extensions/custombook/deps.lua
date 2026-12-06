@@ -1,6 +1,45 @@
 -- Bundles the extension's stylesheet and scripts as an HTML dependency so
 -- Quarto copies them into the output's lib folder and links them correctly.
 -- Paths below are resolved relative to this filter's own directory.
+
+local function escape_attr(s)
+  return (s:gsub("&", "&amp;"):gsub('"', "&quot;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+-- The optional `home` field (top level of _quarto.yml, or of one document) adds a house
+-- button to the top bar, left of the other tool links:
+--   home: ../index.html
+-- or
+--   home:
+--     href: ../index.html
+--     text: "Back to Course Page"   # tooltip and screen-reader label (default "Home")
+--     icon: house                   # a Bootstrap icon name (default house)
+-- A relative href is taken from the project root, like the other paths in _quarto.yml.
+-- The filter hands the link to merge-toc.js in <meta name="custombook-home-*"> tags.
+local function home_meta(meta)
+  local home = meta.home
+  if home == nil then return nil end
+  local href, text, icon
+  if pandoc.utils.type(home) == "table" then
+    href = home.href and pandoc.utils.stringify(home.href)
+    text = home.text and pandoc.utils.stringify(home.text)
+    icon = home.icon and pandoc.utils.stringify(home.icon)
+  else
+    href = pandoc.utils.stringify(home)
+  end
+  if href == nil or href == "" then return nil end
+  -- a relative path is from the project root; make it relative to this page
+  local offset = quarto.project.offset
+  if offset and offset ~= "" and offset ~= "." and not href:match("^%a[%w+.-]*:") and not href:match("^[/#]") then
+    href = offset .. "/" .. href
+  end
+  return string.format(
+    '<meta name="custombook-home-href" content="%s">\n' ..
+    '<meta name="custombook-home-text" content="%s">\n' ..
+    '<meta name="custombook-home-icon" content="%s">',
+    escape_attr(href), escape_attr(text or "Home"), escape_attr(icon or "house"))
+end
+
 function Pandoc(doc)
   if quarto.doc.is_format("html") then
     quarto.doc.add_html_dependency({
@@ -9,6 +48,8 @@ function Pandoc(doc)
       stylesheets = { "bookstyles.css" },
       scripts = { "num_eq.js", "merge-toc.js" }
     })
+    local tags = home_meta(doc.meta)
+    if tags then quarto.doc.include_text("in-header", tags) end
   end
   return doc
 end

@@ -425,8 +425,26 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     bar.appendChild(book);
     bar.appendChild(spacer);
+    // house button, when _quarto.yml has a `home` field (deps.lua puts it in <meta> tags)
+    const homeMeta = n => {
+      const m = document.querySelector('meta[name="custombook-home-' + n + '"]');
+      return m ? m.getAttribute('content') : '';
+    };
+    const homeHref = homeMeta('href');
+    if (homeHref) {
+      const home = document.createElement('a');
+      home.id = 'tb-home';
+      home.className = 'tb-btn tb-tool';
+      home.href = homeHref;
+      home.title = homeMeta('text') || 'Home';
+      home.setAttribute('aria-label', home.title);
+      const icon = document.createElement('i');
+      icon.className = 'bi bi-' + (homeMeta('icon') || 'house');
+      home.appendChild(icon);
+      bar.appendChild(home);
+    }
     // the tool links of the sidebar header (book: sidebar: tools in _quarto.yml, e.g. the
-    // course page, then the source code from repo-url) move to the bar, left of the settings
+    // source code from repo-url) move to the bar, left of the settings
     document.querySelectorAll('#quarto-sidebar .sidebar-tools-main a').forEach(a => {
       const g = a.cloneNode(true);
       g.className = 'tb-btn tb-tool';
