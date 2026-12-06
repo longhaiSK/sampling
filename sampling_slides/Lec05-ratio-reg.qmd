@@ -372,34 +372,75 @@ Variance reduction: `r round(100 * (1 - (se_ch_r / se_ch_srs)^2), 1)`%.
 
 ## When Does Ratio Estimation Help?
 
-Let $R$ be the population Pearson correlation of $x$ and $y$,
+In large samples $\bar x \approx \bar x_U$, so the two estimators of $\bar y_U$ differ only through $S_d^2$ versus $S_y^2$:
+$$
+\text{MSE}(\hat{\bar y}_r) \approx \Big(1-\frac nN\Big)\frac{S_d^2}{n}
+\qquad\text{vs.}\qquad
+\text{MSE}(\bar y) = \Big(1-\frac nN\Big)\frac{S_y^2}{n}.
+$$
+
+To compare $S_d^2$ with $S_y^2$, write $S_d^2$ through the population Pearson correlation of $x$ and $y$,
 $$
 R = \frac{\sum_{i=1}^N (x_i-\bar x_U)(y_i-\bar y_U)}{(N-1)S_xS_y}.
 $$
 
-Comparing $\text{MSE}(\hat{\bar y}_r)$ with $\text{MSE}(\bar y) = \big(1-\tfrac nN\big)\tfrac{S_y^2}{n}$
-shows that
+## $S_d^2$ in Terms of $R$, $S_x$ and $S_y$ {.smaller}
+
+The population residuals $d_i = y_i - Bx_i$ average to zero, since $B = \bar y_U/\bar x_U$ gives $\bar d_U = \bar y_U - B\bar x_U = 0$. So
+$$
+d_i = d_i - \bar d_U = (y_i-\bar y_U) - B(x_i-\bar x_U).
+$$
+
+Squaring, summing over the population and dividing by $N-1$:
+$$
+\begin{aligned}
+S_d^2 &= \frac{1}{N-1}\sum_{i=1}^N \big[(y_i-\bar y_U) - B(x_i-\bar x_U)\big]^2 \\
+&= \underbrace{\frac{1}{N-1}\sum_{i=1}^N (y_i-\bar y_U)^2}_{S_y^2}
+\;-\; 2B\,\underbrace{\frac{1}{N-1}\sum_{i=1}^N (x_i-\bar x_U)(y_i-\bar y_U)}_{RS_xS_y}
+\;+\; B^2\,\underbrace{\frac{1}{N-1}\sum_{i=1}^N (x_i-\bar x_U)^2}_{S_x^2}
+\end{aligned}
+$$
+
+$$
+\boxed{S_d^2 = S_y^2 - 2BRS_xS_y + B^2S_x^2}
+$$
+
+## Condition for Ratio Estimation to Help
+
+From the formula for $S_d^2$,
+$$
+S_d^2 - S_y^2 = BS_x\,\big(BS_x - 2RS_y\big).
+$$
+
+For positive $x$ and $y$, $B > 0$, so the sign is decided by the second factor:
 $$
 \text{MSE}(\hat{\bar y}_r) \le \text{MSE}(\bar y) \quad \Longleftrightarrow \quad
-R \ge \frac{BS_x}{2S_y} = \frac{\text{CV}(x)}{2\,\text{CV}(y)}.
+R \ge \frac{BS_x}{2S_y} = \frac{\text{CV}(x)}{2\,\text{CV}(y)},
 $$
+where $\text{CV}(x) = S_x/\bar x_U$ and $\text{CV}(y) = S_y/\bar y_U$ (using $B = \bar y_U/\bar x_U$).
 
 If the CVs of $x$ and $y$ are roughly equal, ratio estimation pays off whenever
 the correlation between $x$ and $y$ exceeds $1/2$.
 
-## Percentage of Variance Reduction
+## Proportion of Variance Reduction {.smaller}
 
-Analogous to $R^2$ for stratification,
+Analogous to $R^2$ for stratification, the **proportion of variance reduction** is the fraction of the SRS variance that ratio estimation removes. Measure the slope $B$ in standard-deviation units:
 $$
-\frac{\text{MSE}(\hat{\bar y}_r)}{\text{MSE}(\bar y)} \approx \frac{S_d^2}{S_y^2}
-\qquad\Longrightarrow\qquad
-R^2 = 1 - \frac{S_d^2}{S_y^2}
+B^* = B\,\frac{S_x}{S_y} = \frac{\text{CV}(x)}{\text{CV}(y)}
+$$
+(in these units the least-squares line of $y$ on $x$ has slope $R$; the condition above reads $R \ge B^*/2$). Dividing $S_d^2$ by $S_y^2$ and completing the square:
+$$
+\begin{aligned}
+1 - \frac{\text{MSE}(\hat{\bar y}_r)}{\text{MSE}(\bar y)}
+&\approx 1 - \frac{S_d^2}{S_y^2}
+= 1 - \Big[1 - 2RB^* + \big(B^*\big)^2\Big] \\
+&= 1 - \Big[\big(1 - R^2\big) + \big(R - B^*\big)^2\Big]
+= R^2 - \big(R - B^*\big)^2 \le R^2 .
+\end{aligned}
 $$
 
 ::: {.callout-note}
-This is not exactly the $R^2$ of fitting a linear regression model $y=Bx$,
-because $\hat B$ is not a least-squares estimate of $B$; however, it carries
-similar information about how much variance ratio estimation removes.
+Ratio estimation removes at most $R^2$, the proportion a least-squares line of $y$ on $x$ would remove. It reaches $R^2$ only when $B^* = R$, i.e. when the population least-squares line passes through the origin; otherwise it falls short by $(R - B^*)^2$, and regression estimation is the safer choice.
 :::
 
 ## Simulation: Ratio vs. SRS for Farm Acreage

@@ -7,6 +7,8 @@ freeze: false
 
 ::: {.content-visible when-format="html"}
 
+These are the accompanying materials for the course [STAT 348 Sampling Techniques](../index.html).
+
 ## Table of Contents {.unnumbered}
 
 ```{r chapter-list}
@@ -18,7 +20,13 @@ freeze: false
 book <- yaml::read_yaml("_quarto.yml")$book
 title_of <- function(f) {
   t <- rmarkdown::yaml_front_matter(f)$title
-  if (is.null(t)) t <- sub("\\s*\\{.*$", "", sub("^#\\s+", "", grep("^# ", readLines(f), value = TRUE)[1]))
+  if (is.null(t)) {
+    lines <- readLines(f)
+    ## skip the front matter, whose YAML comments also start with "# "
+    fm <- which(lines == "---")
+    if (length(fm) >= 2 && fm[1] == 1) lines <- lines[-seq_len(fm[2])]
+    t <- sub("\\s*\\{.*$", "", sub("^#\\s+", "", grep("^# ", lines, value = TRUE)[1]))
+  }
   t
 }
 entries <- function(fs, labels)

@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.9.37">
 
   <meta name="author" content="Longhai Li">
-  <meta name="dcterms.date" content="2026-10-23">
+  <meta name="dcterms.date" content="2026-12-06">
   <title>Ratio-Slides</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -161,7 +161,7 @@ Longhai Li
 </div>
 </div>
 
-  <p class="date">2026-10-23</p>
+  <p class="date">2026-12-06</p>
 </section>
 <section>
 <section id="ratio-estimation" class="title-slide slide level1 center" data-number="1">
@@ -474,21 +474,55 @@ Figure&nbsp;4
 </section>
 <section id="when-does-ratio-estimation-help" class="slide level2">
 <h2>When Does Ratio Estimation Help?</h2>
-<p>Let <span class="math inline">R</span> be the population Pearson correlation of <span class="math inline">x</span> and <span class="math inline">y</span>, <span class="math display">
+<p>In large samples <span class="math inline">\bar x \approx \bar x_U</span>, so the two estimators of <span class="math inline">\bar y_U</span> differ only through <span class="math inline">S_d^2</span> versus <span class="math inline">S_y^2</span>: <span class="math display">
+\text{MSE}(\hat{\bar y}_r) \approx \Big(1-\frac nN\Big)\frac{S_d^2}{n}
+\qquad\text{vs.}\qquad
+\text{MSE}(\bar y) = \Big(1-\frac nN\Big)\frac{S_y^2}{n}.
+</span></p>
+<p>To compare <span class="math inline">S_d^2</span> with <span class="math inline">S_y^2</span>, write <span class="math inline">S_d^2</span> through the population Pearson correlation of <span class="math inline">x</span> and <span class="math inline">y</span>, <span class="math display">
 R = \frac{\sum_{i=1}^N (x_i-\bar x_U)(y_i-\bar y_U)}{(N-1)S_xS_y}.
 </span></p>
-<p>Comparing <span class="math inline">\text{MSE}(\hat{\bar y}_r)</span> with <span class="math inline">\text{MSE}(\bar y) = \big(1-\tfrac nN\big)\tfrac{S_y^2}{n}</span> shows that <span class="math display">
-\text{MSE}(\hat{\bar y}_r) \le \text{MSE}(\bar y) \quad \Longleftrightarrow \quad
-R \ge \frac{BS_x}{2S_y} = \frac{\text{CV}(x)}{2\,\text{CV}(y)}.
+</section>
+<section id="s_d2-in-terms-of-r-s_x-and-s_y" class="slide level2 smaller">
+<h2><span class="math inline">S_d^2</span> in Terms of <span class="math inline">R</span>, <span class="math inline">S_x</span> and <span class="math inline">S_y</span></h2>
+<p>The population residuals <span class="math inline">d_i = y_i - Bx_i</span> average to zero, since <span class="math inline">B = \bar y_U/\bar x_U</span> gives <span class="math inline">\bar d_U = \bar y_U - B\bar x_U = 0</span>. So <span class="math display">
+d_i = d_i - \bar d_U = (y_i-\bar y_U) - B(x_i-\bar x_U).
 </span></p>
+<p>Squaring, summing over the population and dividing by <span class="math inline">N-1</span>: <span class="math display">
+\begin{aligned}
+S_d^2 &amp;= \frac{1}{N-1}\sum_{i=1}^N \big[(y_i-\bar y_U) - B(x_i-\bar x_U)\big]^2 \\
+&amp;= \underbrace{\frac{1}{N-1}\sum_{i=1}^N (y_i-\bar y_U)^2}_{S_y^2}
+\;-\; 2B\,\underbrace{\frac{1}{N-1}\sum_{i=1}^N (x_i-\bar x_U)(y_i-\bar y_U)}_{RS_xS_y}
+\;+\; B^2\,\underbrace{\frac{1}{N-1}\sum_{i=1}^N (x_i-\bar x_U)^2}_{S_x^2}
+\end{aligned}
+</span></p>
+<p><span class="math display">
+\boxed{S_d^2 = S_y^2 - 2BRS_xS_y + B^2S_x^2}
+</span></p>
+</section>
+<section id="condition-for-ratio-estimation-to-help" class="slide level2">
+<h2>Condition for Ratio Estimation to Help</h2>
+<p>From the formula for <span class="math inline">S_d^2</span>, <span class="math display">
+S_d^2 - S_y^2 = BS_x\,\big(BS_x - 2RS_y\big).
+</span></p>
+<p>For positive <span class="math inline">x</span> and <span class="math inline">y</span>, <span class="math inline">B &gt; 0</span>, so the sign is decided by the second factor: <span class="math display">
+\text{MSE}(\hat{\bar y}_r) \le \text{MSE}(\bar y) \quad \Longleftrightarrow \quad
+R \ge \frac{BS_x}{2S_y} = \frac{\text{CV}(x)}{2\,\text{CV}(y)},
+</span> where <span class="math inline">\text{CV}(x) = S_x/\bar x_U</span> and <span class="math inline">\text{CV}(y) = S_y/\bar y_U</span> (using <span class="math inline">B = \bar y_U/\bar x_U</span>).</p>
 <p>If the CVs of <span class="math inline">x</span> and <span class="math inline">y</span> are roughly equal, ratio estimation pays off whenever the correlation between <span class="math inline">x</span> and <span class="math inline">y</span> exceeds <span class="math inline">1/2</span>.</p>
 </section>
-<section id="percentage-of-variance-reduction" class="slide level2">
-<h2>Percentage of Variance Reduction</h2>
-<p>Analogous to <span class="math inline">R^2</span> for stratification, <span class="math display">
-\frac{\text{MSE}(\hat{\bar y}_r)}{\text{MSE}(\bar y)} \approx \frac{S_d^2}{S_y^2}
-\qquad\Longrightarrow\qquad
-R^2 = 1 - \frac{S_d^2}{S_y^2}
+<section id="proportion-of-variance-reduction" class="slide level2 smaller">
+<h2>Proportion of Variance Reduction</h2>
+<p>Analogous to <span class="math inline">R^2</span> for stratification, the <strong>proportion of variance reduction</strong> is the fraction of the SRS variance that ratio estimation removes. Measure the slope <span class="math inline">B</span> in standard-deviation units: <span class="math display">
+B^* = B\,\frac{S_x}{S_y} = \frac{\text{CV}(x)}{\text{CV}(y)}
+</span> (in these units the least-squares line of <span class="math inline">y</span> on <span class="math inline">x</span> has slope <span class="math inline">R</span>; the condition above reads <span class="math inline">R \ge B^*/2</span>). Dividing <span class="math inline">S_d^2</span> by <span class="math inline">S_y^2</span> and completing the square: <span class="math display">
+\begin{aligned}
+1 - \frac{\text{MSE}(\hat{\bar y}_r)}{\text{MSE}(\bar y)}
+&amp;\approx 1 - \frac{S_d^2}{S_y^2}
+= 1 - \Big[1 - 2RB^* + \big(B^*\big)^2\Big] \\
+&amp;= 1 - \Big[\big(1 - R^2\big) + \big(R - B^*\big)^2\Big]
+= R^2 - \big(R - B^*\big)^2 \le R^2 .
+\end{aligned}
 </span></p>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
@@ -499,7 +533,7 @@ R^2 = 1 - \frac{S_d^2}{S_y^2}
 <p><strong>Note</strong></p>
 </div>
 <div class="callout-content">
-<p>This is not exactly the <span class="math inline">R^2</span> of fitting a linear regression model <span class="math inline">y=Bx</span>, because <span class="math inline">\hat B</span> is not a least-squares estimate of <span class="math inline">B</span>; however, it carries similar information about how much variance ratio estimation removes.</p>
+<p>Ratio estimation removes at most <span class="math inline">R^2</span>, the proportion a least-squares line of <span class="math inline">y</span> on <span class="math inline">x</span> would remove. It reaches <span class="math inline">R^2</span> only when <span class="math inline">B^* = R</span>, i.e.&nbsp;when the population least-squares line passes through the origin; otherwise it falls short by <span class="math inline">(R - B^*)^2</span>, and regression estimation is the safer choice.</p>
 </div>
 </div>
 </div>

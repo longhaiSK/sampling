@@ -130,21 +130,57 @@ Let $R$ be the population Pearson correlation of $x$ and $y$,
 $$
 R = \frac{\sum_{i=1}^N (x_i - \bar x_U)(y_i - \bar y_U)}{(N-1)S_xS_y}.
 $$
-Comparing $\text{MSE}(\hat{\bar y}_r)$ with $\text{MSE}(\bar y) = \left(1 - \frac nN\right)S_y^2/n$ shows that
+
+**$S_d^2$ in terms of $R$, $S_x$ and $S_y$.** The population residuals $d_i = y_i - Bx_i$ average to zero, because $B = \bar y_U/\bar x_U$ gives
+$$
+\bar d_U = \bar y_U - B\bar x_U = 0 .
+$$
+So each $d_i$ is already a deviation from its mean, and it splits into deviations of $y$ and $x$ from their own means:
+$$
+d_i = d_i - \bar d_U = (y_i - \bar y_U) - B(x_i - \bar x_U).
+$$
+Squaring, summing over the population and dividing by $N - 1$,
+$$
+\begin{aligned}
+S_d^2 &= \frac{1}{N-1}\sum_{i=1}^N \left[(y_i - \bar y_U) - B(x_i - \bar x_U)\right]^2 \\
+&= \frac{1}{N-1}\sum_{i=1}^N (y_i - \bar y_U)^2 \\
+&\qquad - 2B\,\frac{1}{N-1}\sum_{i=1}^N (x_i - \bar x_U)(y_i - \bar y_U) \\
+&\qquad + B^2\,\frac{1}{N-1}\sum_{i=1}^N (x_i - \bar x_U)^2 .
+\end{aligned}
+$$
+The three averages are $S_y^2$, $RS_xS_y$ (by the definition of $R$) and $S_x^2$, so
+$$
+\boxed{S_d^2 = S_y^2 - 2BRS_xS_y + B^2S_x^2 .}
+$$
+
+**Comparing with the sample mean.** In large samples $\bar x \approx \bar x_U$, so $\text{MSE}(\hat{\bar y}_r) \approx \left(1 - \frac nN\right)S_d^2/n$, while $\text{MSE}(\bar y) = \left(1 - \frac nN\right)S_y^2/n$. The two differ only through $S_d^2$ versus $S_y^2$, and from the formula above
+$$
+S_d^2 - S_y^2 = B^2S_x^2 - 2BRS_xS_y = BS_x\left(BS_x - 2RS_y\right).
+$$
+For positive $x$ and $y$ we have $B > 0$, so the first factor $BS_x$ is positive and the sign is decided by the second: $\text{MSE}(\hat{\bar y}_r) \le \text{MSE}(\bar y)$ exactly when $BS_x \le 2RS_y$, that is,
 $$
 \text{MSE}(\hat{\bar y}_r) \le \text{MSE}(\bar y)
 \quad\Longleftrightarrow\quad
-R \ge \frac{B S_x}{2 S_y} = \frac{\text{CV}(x)}{2\,\text{CV}(y)} .
+R \ge \frac{B S_x}{2 S_y} = \frac{\text{CV}(x)}{2\,\text{CV}(y)} ,
 $$
-If the coefficients of variation of $x$ and $y$ are roughly equal, ratio estimation pays off whenever the correlation between $x$ and $y$ exceeds $1/2$.
+where $\text{CV}(x) = S_x/\bar x_U$ and $\text{CV}(y) = S_y/\bar y_U$ are the population coefficients of variation; the last step uses $B = \bar y_U/\bar x_U$, so $BS_x/S_y = (S_x/\bar x_U)/(S_y/\bar y_U)$. If the coefficients of variation of $x$ and $y$ are roughly equal, ratio estimation pays off whenever the correlation between $x$ and $y$ exceeds $1/2$.
 
-The gain can be summarized, analogously to $R^2$ for stratification, by
+The gain can be summarized, analogously to $R^2$ for stratification, by the **proportion of variance reduction**, the fraction of the SRS variance that ratio estimation removes. To express it through $R$, measure the slope $B$ in standard-deviation units:
 $$
-\frac{\text{MSE}(\hat{\bar y}_r)}{\text{MSE}(\bar y)} \approx \frac{S_d^2}{S_y^2}
-\qquad\Longrightarrow\qquad
-1 - \frac{S_d^2}{S_y^2}\ \text{is the proportion of variance removed.}
+B^* = B\,\frac{S_x}{S_y} = \frac{\text{CV}(x)}{\text{CV}(y)} .
 $$
-This is not exactly the $R^2$ of fitting the linear model $y = Bx$, because $\hat B$ is not a least-squares estimate of $B$, but it carries similar information about how much variance ratio estimation removes.
+This is the slope of the ratio line $y = Bx$ after $x$ and $y$ are each divided by their standard deviation. In the same units the least-squares line of $y$ on $x$, whose slope is $RS_y/S_x$, has slope exactly $R$. (The condition above also reads simply $R \ge B^*/2$.) Dividing the formula for $S_d^2$ by $S_y^2$ and completing the square,
+$$
+\begin{aligned}
+1 - \frac{\text{MSE}(\hat{\bar y}_r)}{\text{MSE}(\bar y)}
+&\approx 1 - \frac{S_d^2}{S_y^2} \\
+&= 1 - \left[1 - 2RB^* + \left(B^*\right)^2\right] \\
+&= 1 - \left[\left(1 - R^2\right) + \left(R - B^*\right)^2\right] \\
+&= R^2 - \left(R - B^*\right)^2 \\
+&\le R^2 .
+\end{aligned}
+$$
+So the proportion of variance reduction of ratio estimation is at most $R^2$, the proportion of variance reduction of a least-squares line of $y$ on $x$. It equals $R^2$ only when $B^* = R$, that is, when the ratio line and the least-squares line have the same slope, $B = RS_y/S_x$, which happens when the population least-squares line passes through the origin. Otherwise it falls short by $(R - B^*)^2$, the squared gap between the two standardized slopes, which is why the regression estimator of @sec-regression-theory is the safer choice when the relationship misses the origin.
 
 ### Example: Population of France (by hand)
 
