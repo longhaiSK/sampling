@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Longhai Li">
-<meta name="dcterms.date" content="2026-10-24">
+<meta name="dcterms.date" content="2026-10-23">
 
 <title>Appendix C — Estimating Functions Source Code – Elements of Sampling Survey</title>
 <style>
@@ -143,6 +143,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div class="sidebar-title mb-0 py-0">
       <a href="./">Elements of Sampling Survey</a> 
         <div class="sidebar-tools-main">
+    <a href="./../index.html" title="Back to Course Page" class="quarto-navigation-tool px-1" aria-label="Back to Course Page"><i class="bi bi-house"></i></a>
     <a href="https://github.com/longhaiSK/sampling" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
 </div>
     </div>
@@ -261,7 +262,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">October 24, 2026</p>
+      <p class="date">October 23, 2026</p>
     </div>
   </div>
   
@@ -1161,169 +1162,162 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-885"><a href="#cb1-885" aria-hidden="true" tabindex="-1"></a>  res</span>
 <span id="cb1-886"><a href="#cb1-886" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb1-887"><a href="#cb1-887" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-888"><a href="#cb1-888" aria-hidden="true" tabindex="-1"></a><span class="do">## UPSWR Hansen-Hurwitz estimation when the drawing probabilities are</span></span>
-<span id="cb1-889"><a href="#cb1-889" aria-hidden="true" tabindex="-1"></a><span class="do">## psi_i = x_i / tx_pop, built from the auxiliary variable x. Works with the</span></span>
+<span id="cb1-888"><a href="#cb1-888" aria-hidden="true" tabindex="-1"></a><span class="do">## UPSWR Hansen-Hurwitz estimation of B = t/t_x when the drawing probabilities</span></span>
+<span id="cb1-889"><a href="#cb1-889" aria-hidden="true" tabindex="-1"></a><span class="do">## are psi_i = x_i / t_x, built from the auxiliary variable x. Works with the</span></span>
 <span id="cb1-890"><a href="#cb1-890" aria-hidden="true" tabindex="-1"></a><span class="do">## ratios b_j* = y_j*/x_j* of the n draws (repeats kept): Bhat = mean(b_j*)</span></span>
-<span id="cb1-891"><a href="#cb1-891" aria-hidden="true" tabindex="-1"></a><span class="do">## estimates B = t/t_x with SE s_b*/sqrt(n) (no fpc, draws are independent).</span></span>
+<span id="cb1-891"><a href="#cb1-891" aria-hidden="true" tabindex="-1"></a><span class="do">## estimates B with SE s_b*/sqrt(n) (no fpc, draws are independent).</span></span>
 <span id="cb1-892"><a href="#cb1-892" aria-hidden="true" tabindex="-1"></a><span class="do">## ydata, xdata --- y and x of the n draws</span></span>
-<span id="cb1-893"><a href="#cb1-893" aria-hidden="true" tabindex="-1"></a><span class="do">## xbar_pop, tx_pop --- population mean and total of x</span></span>
-<span id="cb1-894"><a href="#cb1-894" aria-hidden="true" tabindex="-1"></a><span class="do">## method --- "ratio" (default): Bhat, i.e. the total of y per unit of x</span></span>
-<span id="cb1-895"><a href="#cb1-895" aria-hidden="true" tabindex="-1"></a><span class="do">##            "mean": the population mean of y, xbar_pop * Bhat</span></span>
-<span id="cb1-896"><a href="#cb1-896" aria-hidden="true" tabindex="-1"></a><span class="do">##            "total": the population total of y, tx_pop * Bhat</span></span>
-<span id="cb1-897"><a href="#cb1-897" aria-hidden="true" tabindex="-1"></a><span class="do">## decimals --- decimals shown in the working table</span></span>
-<span id="cb1-898"><a href="#cb1-898" aria-hidden="true" tabindex="-1"></a><span class="do">## (the working table, if shown, is on the scale of the ratio b_j*)</span></span>
-<span id="cb1-899"><a href="#cb1-899" aria-hidden="true" tabindex="-1"></a>upswr_est <span class="ot">&lt;-</span> <span class="cf">function</span> (ydata, xdata, xbar_pop, tx_pop,</span>
-<span id="cb1-900"><a href="#cb1-900" aria-hidden="true" tabindex="-1"></a>                       <span class="at">method =</span> <span class="fu">c</span> (<span class="st">"ratio"</span>, <span class="st">"mean"</span>, <span class="st">"total"</span>), <span class="at">show.details =</span> <span class="cn">TRUE</span>, <span class="at">decimals =</span> <span class="dv">2</span>)</span>
-<span id="cb1-901"><a href="#cb1-901" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb1-902"><a href="#cb1-902" aria-hidden="true" tabindex="-1"></a>  method <span class="ot">&lt;-</span> <span class="fu">match.arg</span> (method)</span>
-<span id="cb1-903"><a href="#cb1-903" aria-hidden="true" tabindex="-1"></a>  scale <span class="ot">&lt;-</span> <span class="cf">switch</span> (method, <span class="at">ratio =</span> <span class="dv">1</span>, <span class="at">mean =</span> xbar_pop, <span class="at">total =</span> tx_pop)</span>
-<span id="cb1-904"><a href="#cb1-904" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">srs_est</span> (ydata<span class="sc">/</span>xdata, <span class="at">N =</span> <span class="cn">Inf</span>, <span class="at">estimate =</span> <span class="st">"mean"</span>, <span class="at">show.details =</span> show.details,</span>
-<span id="cb1-905"><a href="#cb1-905" aria-hidden="true" tabindex="-1"></a>                  <span class="at">col_labels =</span> <span class="fu">list</span> (<span class="at">y =</span> <span class="st">"b_j^*"</span>, <span class="at">yhat =</span> <span class="st">"</span><span class="sc">\\</span><span class="st">hat B_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span>,</span>
-<span id="cb1-906"><a href="#cb1-906" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">dev =</span> <span class="st">"b_j^*-</span><span class="sc">\\</span><span class="st">hat B_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span>,</span>
-<span id="cb1-907"><a href="#cb1-907" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">ybar =</span> <span class="st">"</span><span class="sc">\\</span><span class="st">hat B_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span>, <span class="at">s =</span> <span class="st">"s_{b^*}"</span>),</span>
-<span id="cb1-908"><a href="#cb1-908" aria-hidden="true" tabindex="-1"></a>                  <span class="at">title =</span> <span class="st">"UPSWR Hansen-Hurwitz Estimation: Working Table"</span>,</span>
-<span id="cb1-909"><a href="#cb1-909" aria-hidden="true" tabindex="-1"></a>                  <span class="at">decimals =</span> decimals)</span>
-<span id="cb1-910"><a href="#cb1-910" aria-hidden="true" tabindex="-1"></a>  res<span class="sc">$</span>estimate <span class="ot">&lt;-</span> scale <span class="sc">*</span> res<span class="sc">$</span>estimate</span>
-<span id="cb1-911"><a href="#cb1-911" aria-hidden="true" tabindex="-1"></a>  res</span>
-<span id="cb1-912"><a href="#cb1-912" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-913"><a href="#cb1-913" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-914"><a href="#cb1-914" aria-hidden="true" tabindex="-1"></a><span class="do">## UPSWR (Hansen-Hurwitz) estimation for cluster sampling, with clusters</span></span>
-<span id="cb1-915"><a href="#cb1-915" aria-hidden="true" tabindex="-1"></a><span class="do">## drawn with replacement with probabilities psi_i = M_i / M0. It calls</span></span>
-<span id="cb1-916"><a href="#cb1-916" aria-hidden="true" tabindex="-1"></a><span class="do">## upswr_est() with y = t (cluster totals) and x = M (cluster sizes), so the</span></span>
-<span id="cb1-917"><a href="#cb1-917" aria-hidden="true" tabindex="-1"></a><span class="do">## ratio b_j* = t_j*/M_j* is the mean per element (ssu-level mean) ybar_j* of</span></span>
-<span id="cb1-918"><a href="#cb1-918" aria-hidden="true" tabindex="-1"></a><span class="do">## the cluster of draw j, and reports the results in cluster notation:</span></span>
-<span id="cb1-919"><a href="#cb1-919" aria-hidden="true" tabindex="-1"></a><span class="do">##   ybar --- mean per element, ybar_U = t/M0, estimated by ybarhat_HH = mean(ybar_j*)</span></span>
-<span id="cb1-920"><a href="#cb1-920" aria-hidden="true" tabindex="-1"></a><span class="do">##   tbar --- mean per cluster (psu-level mean of the totals), tbar_U = t/N,</span></span>
-<span id="cb1-921"><a href="#cb1-921" aria-hidden="true" tabindex="-1"></a><span class="do">##            estimated by Mbar_U * ybarhat_HH</span></span>
-<span id="cb1-922"><a href="#cb1-922" aria-hidden="true" tabindex="-1"></a><span class="do">##   total --- population total t, estimated by M0 * ybarhat_HH</span></span>
-<span id="cb1-923"><a href="#cb1-923" aria-hidden="true" tabindex="-1"></a><span class="do">## ti --- cluster totals of the n draws (repeats kept); in a two-stage design,</span></span>
-<span id="cb1-924"><a href="#cb1-924" aria-hidden="true" tabindex="-1"></a><span class="do">##        the estimated totals M_i * ybar_i from the subsamples</span></span>
-<span id="cb1-925"><a href="#cb1-925" aria-hidden="true" tabindex="-1"></a><span class="do">## Mi --- cluster sizes of the n draws</span></span>
-<span id="cb1-926"><a href="#cb1-926" aria-hidden="true" tabindex="-1"></a><span class="do">## N, M0 --- number of clusters and number of elements in the population</span></span>
-<span id="cb1-927"><a href="#cb1-927" aria-hidden="true" tabindex="-1"></a><span class="do">## estimate --- which of the three quantities to return ("ybar" default)</span></span>
-<span id="cb1-928"><a href="#cb1-928" aria-hidden="true" tabindex="-1"></a><span class="do">## cluster --- optional labels of the drawn clusters, shown in the working table</span></span>
-<span id="cb1-929"><a href="#cb1-929" aria-hidden="true" tabindex="-1"></a><span class="do">## t_label --- RAW latex for the totals column ("\\hat t_j^*" for two stages)</span></span>
-<span id="cb1-930"><a href="#cb1-930" aria-hidden="true" tabindex="-1"></a><span class="do">## returns list ($estimate = c(Est., S.E., ci.low, ci.upp), $table)</span></span>
-<span id="cb1-931"><a href="#cb1-931" aria-hidden="true" tabindex="-1"></a>cluster_upswr <span class="ot">&lt;-</span> <span class="cf">function</span> (ti, Mi, N, M0, <span class="at">estimate =</span> <span class="fu">c</span> (<span class="st">"ybar"</span>, <span class="st">"tbar"</span>, <span class="st">"total"</span>),</span>
-<span id="cb1-932"><a href="#cb1-932" aria-hidden="true" tabindex="-1"></a>                           <span class="at">show.details =</span> <span class="cn">TRUE</span>, <span class="at">cluster =</span> <span class="cn">NULL</span>, <span class="at">t_label =</span> <span class="st">"t_j^*"</span>,</span>
-<span id="cb1-933"><a href="#cb1-933" aria-hidden="true" tabindex="-1"></a>                           <span class="at">decimals =</span> <span class="dv">4</span>)</span>
-<span id="cb1-934"><a href="#cb1-934" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb1-935"><a href="#cb1-935" aria-hidden="true" tabindex="-1"></a>    estimate <span class="ot">&lt;-</span> <span class="fu">match.arg</span> (estimate)</span>
-<span id="cb1-936"><a href="#cb1-936" aria-hidden="true" tabindex="-1"></a>    Mbar_U <span class="ot">&lt;-</span> M0 <span class="sc">/</span> N</span>
-<span id="cb1-937"><a href="#cb1-937" aria-hidden="true" tabindex="-1"></a>    method <span class="ot">&lt;-</span> <span class="cf">switch</span> (estimate, <span class="at">ybar =</span> <span class="st">"ratio"</span>, <span class="at">tbar =</span> <span class="st">"mean"</span>, <span class="at">total =</span> <span class="st">"total"</span>)</span>
-<span id="cb1-938"><a href="#cb1-938" aria-hidden="true" tabindex="-1"></a>    res <span class="ot">&lt;-</span> <span class="fu">upswr_est</span> (ti, Mi, <span class="at">xbar_pop =</span> Mbar_U, <span class="at">tx_pop =</span> M0, <span class="at">method =</span> method,</span>
-<span id="cb1-939"><a href="#cb1-939" aria-hidden="true" tabindex="-1"></a>                      <span class="at">show.details =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-940"><a href="#cb1-940" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span>show.details) <span class="fu">return</span> (res)</span>
-<span id="cb1-941"><a href="#cb1-941" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-942"><a href="#cb1-942" aria-hidden="true" tabindex="-1"></a>    <span class="do">## working table on the scale of the cluster means ybar_j*</span></span>
-<span id="cb1-943"><a href="#cb1-943" aria-hidden="true" tabindex="-1"></a>    n <span class="ot">&lt;-</span> <span class="fu">length</span> (ti)</span>
-<span id="cb1-944"><a href="#cb1-944" aria-hidden="true" tabindex="-1"></a>    ybar_j <span class="ot">&lt;-</span> ti <span class="sc">/</span> Mi</span>
-<span id="cb1-945"><a href="#cb1-945" aria-hidden="true" tabindex="-1"></a>    ybar_hh <span class="ot">&lt;-</span> <span class="fu">mean</span> (ybar_j)</span>
-<span id="cb1-946"><a href="#cb1-946" aria-hidden="true" tabindex="-1"></a>    dev <span class="ot">&lt;-</span> ybar_j <span class="sc">-</span> ybar_hh</span>
-<span id="cb1-947"><a href="#cb1-947" aria-hidden="true" tabindex="-1"></a>    s2 <span class="ot">&lt;-</span> <span class="fu">sum</span> (dev<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>)</span>
-<span id="cb1-948"><a href="#cb1-948" aria-hidden="true" tabindex="-1"></a>    se_ybar <span class="ot">&lt;-</span> <span class="fu">sqrt</span> (s2 <span class="sc">/</span> n)</span>
-<span id="cb1-949"><a href="#cb1-949" aria-hidden="true" tabindex="-1"></a>    working <span class="ot">&lt;-</span> <span class="fu">data.frame</span> (</span>
-<span id="cb1-950"><a href="#cb1-950" aria-hidden="true" tabindex="-1"></a>        <span class="at">j    =</span> <span class="fu">c</span> (<span class="fu">seq_len</span> (n), <span class="st">"Sum"</span>),</span>
-<span id="cb1-951"><a href="#cb1-951" aria-hidden="true" tabindex="-1"></a>        <span class="at">cl   =</span> <span class="fu">c</span> (<span class="cf">if</span> (<span class="fu">is.null</span> (cluster)) <span class="fu">rep</span> (<span class="st">""</span>, n) <span class="cf">else</span> <span class="fu">as.character</span> (cluster), <span class="st">""</span>),</span>
-<span id="cb1-952"><a href="#cb1-952" aria-hidden="true" tabindex="-1"></a>        <span class="at">M    =</span> <span class="fu">c</span> (Mi, <span class="cn">NA</span>),</span>
-<span id="cb1-953"><a href="#cb1-953" aria-hidden="true" tabindex="-1"></a>        <span class="at">t    =</span> <span class="fu">c</span> (ti, <span class="cn">NA</span>),</span>
-<span id="cb1-954"><a href="#cb1-954" aria-hidden="true" tabindex="-1"></a>        <span class="at">ybar =</span> <span class="fu">c</span> (ybar_j, <span class="fu">sum</span> (ybar_j)),</span>
-<span id="cb1-955"><a href="#cb1-955" aria-hidden="true" tabindex="-1"></a>        <span class="at">dev  =</span> <span class="fu">c</span> (dev, <span class="fu">sum</span> (dev)),</span>
-<span id="cb1-956"><a href="#cb1-956" aria-hidden="true" tabindex="-1"></a>        <span class="at">dev2 =</span> <span class="fu">c</span> (dev<span class="sc">^</span><span class="dv">2</span>, <span class="fu">sum</span> (dev<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb1-957"><a href="#cb1-957" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb1-958"><a href="#cb1-958" aria-hidden="true" tabindex="-1"></a>    working <span class="ot">&lt;-</span> <span class="fu">truncate_working</span> (working, <span class="at">id_col =</span> <span class="st">"j"</span>, <span class="at">head_n =</span> <span class="dv">10</span>)</span>
-<span id="cb1-959"><a href="#cb1-959" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-960"><a href="#cb1-960" aria-hidden="true" tabindex="-1"></a>    yh <span class="ot">&lt;-</span> <span class="st">"</span><span class="sc">\\</span><span class="st">hat{</span><span class="sc">\\</span><span class="st">bar y}_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span></span>
-<span id="cb1-961"><a href="#cb1-961" aria-hidden="true" tabindex="-1"></a>    th <span class="ot">&lt;-</span> <span class="st">"</span><span class="sc">\\</span><span class="st">hat{</span><span class="sc">\\</span><span class="st">bar t}_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span></span>
-<span id="cb1-962"><a href="#cb1-962" aria-hidden="true" tabindex="-1"></a>    Th <span class="ot">&lt;-</span> <span class="st">"</span><span class="sc">\\</span><span class="st">hat t_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span></span>
-<span id="cb1-963"><a href="#cb1-963" aria-hidden="true" tabindex="-1"></a>    fn <span class="ot">&lt;-</span> <span class="cf">function</span> (x, <span class="at">d =</span> decimals) <span class="fu">fmt_num</span> (x, <span class="at">decimals =</span> d)</span>
-<span id="cb1-964"><a href="#cb1-964" aria-hidden="true" tabindex="-1"></a>    table <span class="ot">&lt;-</span> <span class="fu">gt</span> (working) <span class="sc">|&gt;</span></span>
-<span id="cb1-965"><a href="#cb1-965" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_header</span> (<span class="at">title =</span> <span class="st">"UPSWR Cluster Sampling (Hansen-Hurwitz): Working Table"</span>,</span>
-<span id="cb1-966"><a href="#cb1-966" aria-hidden="true" tabindex="-1"></a>                    <span class="at">subtitle =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$n = %d$ draws, $N = %s$, $M_0 = %s$, $</span><span class="sc">\\</span><span class="st">bar M_U = M_0/N = %s$"</span>,</span>
-<span id="cb1-967"><a href="#cb1-967" aria-hidden="true" tabindex="-1"></a>                                            n, <span class="fu">fn</span> (N, <span class="dv">0</span>), <span class="fu">fn</span> (M0, <span class="dv">0</span>), <span class="fu">fn</span> (Mbar_U, <span class="dv">2</span>)))) <span class="sc">|&gt;</span></span>
-<span id="cb1-968"><a href="#cb1-968" aria-hidden="true" tabindex="-1"></a>        <span class="fu">cols_label</span> (</span>
-<span id="cb1-969"><a href="#cb1-969" aria-hidden="true" tabindex="-1"></a>            <span class="at">j    =</span> <span class="fu">md</span> (<span class="st">"$j$"</span>),</span>
-<span id="cb1-970"><a href="#cb1-970" aria-hidden="true" tabindex="-1"></a>            <span class="at">cl   =</span> <span class="st">"Cluster"</span>,</span>
-<span id="cb1-971"><a href="#cb1-971" aria-hidden="true" tabindex="-1"></a>            <span class="at">M    =</span> <span class="fu">md</span> (<span class="st">"$M_j^*$"</span>),</span>
-<span id="cb1-972"><a href="#cb1-972" aria-hidden="true" tabindex="-1"></a>            <span class="at">t    =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$%s$"</span>, t_label)),</span>
-<span id="cb1-973"><a href="#cb1-973" aria-hidden="true" tabindex="-1"></a>            <span class="at">ybar =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$</span><span class="sc">\\</span><span class="st">bar y_j^* = %s/M_j^*$"</span>, t_label)),</span>
-<span id="cb1-974"><a href="#cb1-974" aria-hidden="true" tabindex="-1"></a>            <span class="at">dev  =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$</span><span class="sc">\\</span><span class="st">bar y_j^* - %s$"</span>, yh)),</span>
-<span id="cb1-975"><a href="#cb1-975" aria-hidden="true" tabindex="-1"></a>            <span class="at">dev2 =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$(</span><span class="sc">\\</span><span class="st">bar y_j^* - %s)^2$"</span>, yh))</span>
-<span id="cb1-976"><a href="#cb1-976" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">|&gt;</span></span>
-<span id="cb1-977"><a href="#cb1-977" aria-hidden="true" tabindex="-1"></a>        <span class="fu">fmt_number</span> (<span class="at">columns =</span> <span class="fu">c</span> (<span class="st">"M"</span>, <span class="st">"t"</span>), <span class="at">decimals =</span> <span class="cf">if</span> (<span class="fu">all</span> (ti <span class="sc">==</span> <span class="fu">round</span> (ti))) <span class="dv">0</span> <span class="cf">else</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb1-978"><a href="#cb1-978" aria-hidden="true" tabindex="-1"></a>        <span class="fu">fmt_auto</span> (<span class="at">data =</span> working, <span class="at">columns =</span> <span class="fu">c</span> (<span class="st">"ybar"</span>, <span class="st">"dev"</span>, <span class="st">"dev2"</span>), <span class="at">decimals =</span> decimals) <span class="sc">|&gt;</span></span>
-<span id="cb1-979"><a href="#cb1-979" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sub_missing</span> (<span class="at">missing_text =</span> <span class="st">""</span>) <span class="sc">|&gt;</span></span>
-<span id="cb1-980"><a href="#cb1-980" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_style</span> (<span class="at">style =</span> <span class="fu">cell_text</span> (<span class="at">weight =</span> <span class="st">"bold"</span>),</span>
-<span id="cb1-981"><a href="#cb1-981" aria-hidden="true" tabindex="-1"></a>                   <span class="at">locations =</span> <span class="fu">cells_body</span> (<span class="at">rows =</span> j <span class="sc">==</span> <span class="st">"Sum"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb1-982"><a href="#cb1-982" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_footnote</span> (</span>
-<span id="cb1-983"><a href="#cb1-983" aria-hidden="true" tabindex="-1"></a>            <span class="at">footnote =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$s_{</span><span class="sc">\\</span><span class="st">bar y^*}^2 = </span><span class="sc">\\</span><span class="st">sum_j (</span><span class="sc">\\</span><span class="st">bar y_j^* - %s)^2/(n-1) = %s$, $s_{</span><span class="sc">\\</span><span class="st">bar y^*} = %s$."</span>,</span>
-<span id="cb1-984"><a href="#cb1-984" aria-hidden="true" tabindex="-1"></a>                                    yh, <span class="fu">fn</span> (s2), <span class="fu">fn</span> (<span class="fu">sqrt</span> (s2)))),</span>
-<span id="cb1-985"><a href="#cb1-985" aria-hidden="true" tabindex="-1"></a>            <span class="at">locations =</span> <span class="fu">cells_column_labels</span> (<span class="at">columns =</span> dev2)) <span class="sc">|&gt;</span></span>
-<span id="cb1-986"><a href="#cb1-986" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_source_note</span> (<span class="fu">md</span> (<span class="fu">sprintf</span> (</span>
-<span id="cb1-987"><a href="#cb1-987" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Mean per element: $%s = </span><span class="sc">\\</span><span class="st">dfrac{</span><span class="sc">\\</span><span class="st">sum_j </span><span class="sc">\\</span><span class="st">bar y_j^*}{n} = </span><span class="sc">\\</span><span class="st">dfrac{%s}{%d} = %s$, $</span><span class="sc">\\</span><span class="st">mathrm{SE}(%s) = </span><span class="sc">\\</span><span class="st">dfrac{s_{</span><span class="sc">\\</span><span class="st">bar y^*}}{</span><span class="sc">\\</span><span class="st">sqrt n} = %s$"</span>,</span>
-<span id="cb1-988"><a href="#cb1-988" aria-hidden="true" tabindex="-1"></a>            yh, <span class="fu">fn</span> (<span class="fu">sum</span> (ybar_j)), n, <span class="fu">fn</span> (ybar_hh), yh, <span class="fu">fn</span> (se_ybar)))) <span class="sc">|&gt;</span></span>
-<span id="cb1-989"><a href="#cb1-989" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_source_note</span> (<span class="fu">md</span> (<span class="fu">sprintf</span> (</span>
-<span id="cb1-990"><a href="#cb1-990" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Mean per cluster: $%s = </span><span class="sc">\\</span><span class="st">bar M_U</span><span class="sc">\\</span><span class="st">,%s = %s </span><span class="sc">\\</span><span class="st">times %s = %s$, $</span><span class="sc">\\</span><span class="st">mathrm{SE}(%s) = %s$"</span>,</span>
-<span id="cb1-991"><a href="#cb1-991" aria-hidden="true" tabindex="-1"></a>            th, yh, <span class="fu">fn</span> (Mbar_U, <span class="dv">2</span>), <span class="fu">fn</span> (ybar_hh), <span class="fu">fn</span> (Mbar_U <span class="sc">*</span> ybar_hh, <span class="dv">2</span>), th, <span class="fu">fn</span> (Mbar_U <span class="sc">*</span> se_ybar, <span class="dv">2</span>)))) <span class="sc">|&gt;</span></span>
-<span id="cb1-992"><a href="#cb1-992" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_source_note</span> (<span class="fu">md</span> (<span class="fu">sprintf</span> (</span>
-<span id="cb1-993"><a href="#cb1-993" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Total: $%s = M_0</span><span class="sc">\\</span><span class="st">,%s = %s </span><span class="sc">\\</span><span class="st">times %s = %s$, $</span><span class="sc">\\</span><span class="st">mathrm{SE}(%s) = %s$"</span>,</span>
-<span id="cb1-994"><a href="#cb1-994" aria-hidden="true" tabindex="-1"></a>            Th, yh, <span class="fu">fn</span> (M0, <span class="dv">0</span>), <span class="fu">fn</span> (ybar_hh), <span class="fu">fn</span> (M0 <span class="sc">*</span> ybar_hh, <span class="dv">2</span>), Th, <span class="fu">fn</span> (M0 <span class="sc">*</span> se_ybar, <span class="dv">2</span>))))</span>
-<span id="cb1-995"><a href="#cb1-995" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">is.null</span> (cluster)) table <span class="ot">&lt;-</span> <span class="fu">cols_hide</span> (table, <span class="st">"cl"</span>)</span>
-<span id="cb1-996"><a href="#cb1-996" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-997"><a href="#cb1-997" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span> (<span class="at">estimate =</span> res<span class="sc">$</span>estimate, <span class="at">table =</span> table)</span>
-<span id="cb1-998"><a href="#cb1-998" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-999"><a href="#cb1-999" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-1000"><a href="#cb1-1000" aria-hidden="true" tabindex="-1"></a><span class="do">## Variance estimate of the Horvitz-Thompson total sum(y/pik) for a fixed-size</span></span>
-<span id="cb1-1001"><a href="#cb1-1001" aria-hidden="true" tabindex="-1"></a><span class="do">## sample drawn without replacement with inclusion probabilities pik.</span></span>
-<span id="cb1-1002"><a href="#cb1-1002" aria-hidden="true" tabindex="-1"></a><span class="do">## y, pik --- values and inclusion probabilities of the n sampled units</span></span>
-<span id="cb1-1003"><a href="#cb1-1003" aria-hidden="true" tabindex="-1"></a><span class="do">## method --- "hajek": Hajek (1964) approximation, which needs only pik (it is</span></span>
-<span id="cb1-1004"><a href="#cb1-1004" aria-hidden="true" tabindex="-1"></a><span class="do">##            the Sen-Yates-Grundy estimator with pi_ij approximated by</span></span>
-<span id="cb1-1005"><a href="#cb1-1005" aria-hidden="true" tabindex="-1"></a><span class="do">##            pi_i pi_j [1 - (1 - pi_i)(1 - pi_j) / sum_k pi_k (1 - pi_k)])</span></span>
-<span id="cb1-1006"><a href="#cb1-1006" aria-hidden="true" tabindex="-1"></a><span class="do">##            v = n/(n-1) sum (1 - pi_i) (y_i/pi_i - A)^2,</span></span>
-<span id="cb1-1007"><a href="#cb1-1007" aria-hidden="true" tabindex="-1"></a><span class="do">##            A = sum (1 - pi_i) y_i/pi_i / sum (1 - pi_i)</span></span>
-<span id="cb1-1008"><a href="#cb1-1008" aria-hidden="true" tabindex="-1"></a><span class="do">##            "wr": the with-replacement approximation, treating the units as</span></span>
-<span id="cb1-1009"><a href="#cb1-1009" aria-hidden="true" tabindex="-1"></a><span class="do">##            n draws with psi_i = pik/n; ignores the factor (1 - pi_i),</span></span>
-<span id="cb1-1010"><a href="#cb1-1010" aria-hidden="true" tabindex="-1"></a><span class="do">##            so it is conservative</span></span>
-<span id="cb1-1011"><a href="#cb1-1011" aria-hidden="true" tabindex="-1"></a><span class="do">##            v = n/(n-1) sum (y_i/pi_i - that/n)^2</span></span>
-<span id="cb1-1012"><a href="#cb1-1012" aria-hidden="true" tabindex="-1"></a>ht_var <span class="ot">&lt;-</span> <span class="cf">function</span> (y, pik, <span class="at">method =</span> <span class="fu">c</span> (<span class="st">"hajek"</span>, <span class="st">"wr"</span>))</span>
-<span id="cb1-1013"><a href="#cb1-1013" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb1-1014"><a href="#cb1-1014" aria-hidden="true" tabindex="-1"></a>  method <span class="ot">&lt;-</span> <span class="fu">match.arg</span> (method)</span>
-<span id="cb1-1015"><a href="#cb1-1015" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span> (y)</span>
-<span id="cb1-1016"><a href="#cb1-1016" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">&lt;-</span> y <span class="sc">/</span> pik</span>
-<span id="cb1-1017"><a href="#cb1-1017" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (method <span class="sc">==</span> <span class="st">"hajek"</span>)</span>
-<span id="cb1-1018"><a href="#cb1-1018" aria-hidden="true" tabindex="-1"></a>  {</span>
-<span id="cb1-1019"><a href="#cb1-1019" aria-hidden="true" tabindex="-1"></a>    A <span class="ot">&lt;-</span> <span class="fu">sum</span> ((<span class="dv">1</span> <span class="sc">-</span> pik) <span class="sc">*</span> u) <span class="sc">/</span> <span class="fu">sum</span> (<span class="dv">1</span> <span class="sc">-</span> pik)</span>
-<span id="cb1-1020"><a href="#cb1-1020" aria-hidden="true" tabindex="-1"></a>    n <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sum</span> ((<span class="dv">1</span> <span class="sc">-</span> pik) <span class="sc">*</span> (u <span class="sc">-</span> A)<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb1-1021"><a href="#cb1-1021" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-1022"><a href="#cb1-1022" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span></span>
-<span id="cb1-1023"><a href="#cb1-1023" aria-hidden="true" tabindex="-1"></a>    n <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sum</span> ((u <span class="sc">-</span> <span class="fu">sum</span> (u) <span class="sc">/</span> n)<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb1-1024"><a href="#cb1-1024" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-1025"><a href="#cb1-1025" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-1026"><a href="#cb1-1026" aria-hidden="true" tabindex="-1"></a><span class="do">## Horvitz-Thompson estimation for UPS without replacement (fixed sample size),</span></span>
-<span id="cb1-1027"><a href="#cb1-1027" aria-hidden="true" tabindex="-1"></a><span class="do">## with pik = n x / tx_pop proportional to the size variable x.</span></span>
-<span id="cb1-1028"><a href="#cb1-1028" aria-hidden="true" tabindex="-1"></a><span class="do">## ydata, pik --- y and inclusion probabilities of the n sampled units</span></span>
-<span id="cb1-1029"><a href="#cb1-1029" aria-hidden="true" tabindex="-1"></a><span class="do">## N --- number of units in the population</span></span>
-<span id="cb1-1030"><a href="#cb1-1030" aria-hidden="true" tabindex="-1"></a><span class="do">## tx_pop --- population total of x (needed for method = "ratio")</span></span>
-<span id="cb1-1031"><a href="#cb1-1031" aria-hidden="true" tabindex="-1"></a><span class="do">## method --- "total": that = sum(y/pik)</span></span>
-<span id="cb1-1032"><a href="#cb1-1032" aria-hidden="true" tabindex="-1"></a><span class="do">##            "mean": that / N</span></span>
-<span id="cb1-1033"><a href="#cb1-1033" aria-hidden="true" tabindex="-1"></a><span class="do">##            "ratio": Bhat = that / tx_pop, the total of y per unit of x</span></span>
-<span id="cb1-1034"><a href="#cb1-1034" aria-hidden="true" tabindex="-1"></a><span class="do">## variance --- see ht_var()</span></span>
-<span id="cb1-1035"><a href="#cb1-1035" aria-hidden="true" tabindex="-1"></a>upswo_est <span class="ot">&lt;-</span> <span class="cf">function</span> (ydata, pik, N, <span class="at">tx_pop =</span> <span class="cn">NULL</span>,</span>
-<span id="cb1-1036"><a href="#cb1-1036" aria-hidden="true" tabindex="-1"></a>                       <span class="at">method =</span> <span class="fu">c</span> (<span class="st">"total"</span>, <span class="st">"mean"</span>, <span class="st">"ratio"</span>),</span>
-<span id="cb1-1037"><a href="#cb1-1037" aria-hidden="true" tabindex="-1"></a>                       <span class="at">variance =</span> <span class="fu">c</span> (<span class="st">"hajek"</span>, <span class="st">"wr"</span>))</span>
-<span id="cb1-1038"><a href="#cb1-1038" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb1-1039"><a href="#cb1-1039" aria-hidden="true" tabindex="-1"></a>  method <span class="ot">&lt;-</span> <span class="fu">match.arg</span> (method)</span>
-<span id="cb1-1040"><a href="#cb1-1040" aria-hidden="true" tabindex="-1"></a>  variance <span class="ot">&lt;-</span> <span class="fu">match.arg</span> (variance)</span>
-<span id="cb1-1041"><a href="#cb1-1041" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span> (ydata)</span>
-<span id="cb1-1042"><a href="#cb1-1042" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (method <span class="sc">==</span> <span class="st">"ratio"</span> <span class="sc">&amp;&amp;</span> <span class="fu">is.null</span> (tx_pop))</span>
-<span id="cb1-1043"><a href="#cb1-1043" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span> (<span class="st">"tx_pop is required for method = </span><span class="sc">\"</span><span class="st">ratio</span><span class="sc">\"</span><span class="st">"</span>)</span>
-<span id="cb1-1044"><a href="#cb1-1044" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-1045"><a href="#cb1-1045" aria-hidden="true" tabindex="-1"></a>  scale <span class="ot">&lt;-</span> <span class="cf">switch</span> (method, <span class="at">total =</span> <span class="dv">1</span>, <span class="at">mean =</span> <span class="dv">1</span> <span class="sc">/</span> N, <span class="at">ratio =</span> <span class="dv">1</span> <span class="sc">/</span> tx_pop)</span>
-<span id="cb1-1046"><a href="#cb1-1046" aria-hidden="true" tabindex="-1"></a>  est <span class="ot">&lt;-</span> scale <span class="sc">*</span> <span class="fu">sum</span> (ydata <span class="sc">/</span> pik)</span>
-<span id="cb1-1047"><a href="#cb1-1047" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> scale <span class="sc">*</span> <span class="fu">sqrt</span> (<span class="fu">ht_var</span> (ydata, pik, variance))</span>
-<span id="cb1-1048"><a href="#cb1-1048" aria-hidden="true" tabindex="-1"></a>  mem <span class="ot">&lt;-</span> <span class="fu">qt</span> (<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se</span>
-<span id="cb1-1049"><a href="#cb1-1049" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span> (<span class="at">Est. =</span> est, <span class="at">S.E. =</span> se, <span class="at">ci.low =</span> est <span class="sc">-</span> mem, <span class="at">ci.upp =</span> est <span class="sc">+</span> mem)</span>
-<span id="cb1-1050"><a href="#cb1-1050" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-893"><a href="#cb1-893" aria-hidden="true" tabindex="-1"></a><span class="do">## decimals --- decimals shown in the working table</span></span>
+<span id="cb1-894"><a href="#cb1-894" aria-hidden="true" tabindex="-1"></a><span class="do">## returns list($estimate = c(Est., S.E., ci.low, ci.upp) of B, $table)</span></span>
+<span id="cb1-895"><a href="#cb1-895" aria-hidden="true" tabindex="-1"></a><span class="do">## To estimate the mean or the total of y, multiply $estimate by the known mean</span></span>
+<span id="cb1-896"><a href="#cb1-896" aria-hidden="true" tabindex="-1"></a><span class="do">## xbar_U or total t_x of x. With x = psi_i (total 1), B = t, so the estimate is</span></span>
+<span id="cb1-897"><a href="#cb1-897" aria-hidden="true" tabindex="-1"></a><span class="do">## already the total.</span></span>
+<span id="cb1-898"><a href="#cb1-898" aria-hidden="true" tabindex="-1"></a>upswr_est <span class="ot">&lt;-</span> <span class="cf">function</span> (ydata, xdata, <span class="at">show.details =</span> <span class="cn">TRUE</span>, <span class="at">decimals =</span> <span class="dv">2</span>)</span>
+<span id="cb1-899"><a href="#cb1-899" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb1-900"><a href="#cb1-900" aria-hidden="true" tabindex="-1"></a>  <span class="fu">srs_est</span> (ydata<span class="sc">/</span>xdata, <span class="at">N =</span> <span class="cn">Inf</span>, <span class="at">estimate =</span> <span class="st">"mean"</span>, <span class="at">show.details =</span> show.details,</span>
+<span id="cb1-901"><a href="#cb1-901" aria-hidden="true" tabindex="-1"></a>           <span class="at">col_labels =</span> <span class="fu">list</span> (<span class="at">y =</span> <span class="st">"b_j^*"</span>, <span class="at">yhat =</span> <span class="st">"</span><span class="sc">\\</span><span class="st">hat B_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span>,</span>
+<span id="cb1-902"><a href="#cb1-902" aria-hidden="true" tabindex="-1"></a>                              <span class="at">dev =</span> <span class="st">"b_j^*-</span><span class="sc">\\</span><span class="st">hat B_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span>,</span>
+<span id="cb1-903"><a href="#cb1-903" aria-hidden="true" tabindex="-1"></a>                              <span class="at">ybar =</span> <span class="st">"</span><span class="sc">\\</span><span class="st">hat B_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span>, <span class="at">s =</span> <span class="st">"s_{b^*}"</span>),</span>
+<span id="cb1-904"><a href="#cb1-904" aria-hidden="true" tabindex="-1"></a>           <span class="at">title =</span> <span class="st">"UPSWR Hansen-Hurwitz Estimation: Working Table"</span>,</span>
+<span id="cb1-905"><a href="#cb1-905" aria-hidden="true" tabindex="-1"></a>           <span class="at">decimals =</span> decimals)</span>
+<span id="cb1-906"><a href="#cb1-906" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-907"><a href="#cb1-907" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-908"><a href="#cb1-908" aria-hidden="true" tabindex="-1"></a><span class="do">## UPSWR (Hansen-Hurwitz) estimation for cluster sampling, with clusters</span></span>
+<span id="cb1-909"><a href="#cb1-909" aria-hidden="true" tabindex="-1"></a><span class="do">## drawn with replacement with probabilities psi_i = M_i / M0. It calls</span></span>
+<span id="cb1-910"><a href="#cb1-910" aria-hidden="true" tabindex="-1"></a><span class="do">## upswr_est() with y = t (cluster totals) and x = M (cluster sizes), so the</span></span>
+<span id="cb1-911"><a href="#cb1-911" aria-hidden="true" tabindex="-1"></a><span class="do">## ratio b_j* = t_j*/M_j* is the mean per element (ssu-level mean) ybar_j* of</span></span>
+<span id="cb1-912"><a href="#cb1-912" aria-hidden="true" tabindex="-1"></a><span class="do">## the cluster of draw j, and reports the results in cluster notation:</span></span>
+<span id="cb1-913"><a href="#cb1-913" aria-hidden="true" tabindex="-1"></a><span class="do">##   ybar --- mean per element, ybar_U = t/M0, estimated by ybarhat_HH = mean(ybar_j*)</span></span>
+<span id="cb1-914"><a href="#cb1-914" aria-hidden="true" tabindex="-1"></a><span class="do">##   tbar --- mean per cluster (psu-level mean of the totals), tbar_U = t/N,</span></span>
+<span id="cb1-915"><a href="#cb1-915" aria-hidden="true" tabindex="-1"></a><span class="do">##            estimated by Mbar_U * ybarhat_HH</span></span>
+<span id="cb1-916"><a href="#cb1-916" aria-hidden="true" tabindex="-1"></a><span class="do">##   total --- population total t, estimated by M0 * ybarhat_HH</span></span>
+<span id="cb1-917"><a href="#cb1-917" aria-hidden="true" tabindex="-1"></a><span class="do">## ti --- cluster totals of the n draws (repeats kept); in a two-stage design,</span></span>
+<span id="cb1-918"><a href="#cb1-918" aria-hidden="true" tabindex="-1"></a><span class="do">##        the estimated totals M_i * ybar_i from the subsamples</span></span>
+<span id="cb1-919"><a href="#cb1-919" aria-hidden="true" tabindex="-1"></a><span class="do">## Mi --- cluster sizes of the n draws</span></span>
+<span id="cb1-920"><a href="#cb1-920" aria-hidden="true" tabindex="-1"></a><span class="do">## N, M0 --- number of clusters and number of elements in the population</span></span>
+<span id="cb1-921"><a href="#cb1-921" aria-hidden="true" tabindex="-1"></a><span class="do">## estimate --- which of the three quantities to return ("ybar" default)</span></span>
+<span id="cb1-922"><a href="#cb1-922" aria-hidden="true" tabindex="-1"></a><span class="do">## cluster --- optional labels of the drawn clusters, shown in the working table</span></span>
+<span id="cb1-923"><a href="#cb1-923" aria-hidden="true" tabindex="-1"></a><span class="do">## t_label --- RAW latex for the totals column ("\\hat t_j^*" for two stages)</span></span>
+<span id="cb1-924"><a href="#cb1-924" aria-hidden="true" tabindex="-1"></a><span class="do">## returns list ($estimate = c(Est., S.E., ci.low, ci.upp), $table)</span></span>
+<span id="cb1-925"><a href="#cb1-925" aria-hidden="true" tabindex="-1"></a>cluster_upswr <span class="ot">&lt;-</span> <span class="cf">function</span> (ti, Mi, N, M0, <span class="at">estimate =</span> <span class="fu">c</span> (<span class="st">"ybar"</span>, <span class="st">"tbar"</span>, <span class="st">"total"</span>),</span>
+<span id="cb1-926"><a href="#cb1-926" aria-hidden="true" tabindex="-1"></a>                           <span class="at">show.details =</span> <span class="cn">TRUE</span>, <span class="at">cluster =</span> <span class="cn">NULL</span>, <span class="at">t_label =</span> <span class="st">"t_j^*"</span>,</span>
+<span id="cb1-927"><a href="#cb1-927" aria-hidden="true" tabindex="-1"></a>                           <span class="at">decimals =</span> <span class="dv">4</span>)</span>
+<span id="cb1-928"><a href="#cb1-928" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb1-929"><a href="#cb1-929" aria-hidden="true" tabindex="-1"></a>    estimate <span class="ot">&lt;-</span> <span class="fu">match.arg</span> (estimate)</span>
+<span id="cb1-930"><a href="#cb1-930" aria-hidden="true" tabindex="-1"></a>    Mbar_U <span class="ot">&lt;-</span> M0 <span class="sc">/</span> N</span>
+<span id="cb1-931"><a href="#cb1-931" aria-hidden="true" tabindex="-1"></a>    res <span class="ot">&lt;-</span> <span class="fu">upswr_est</span> (ti, Mi, <span class="at">show.details =</span> <span class="cn">FALSE</span>)      <span class="co"># estimates ybar_U</span></span>
+<span id="cb1-932"><a href="#cb1-932" aria-hidden="true" tabindex="-1"></a>    res<span class="sc">$</span>estimate <span class="ot">&lt;-</span> res<span class="sc">$</span>estimate <span class="sc">*</span> <span class="cf">switch</span> (estimate, <span class="at">ybar =</span> <span class="dv">1</span>, <span class="at">tbar =</span> Mbar_U, <span class="at">total =</span> M0)</span>
+<span id="cb1-933"><a href="#cb1-933" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span>show.details) <span class="fu">return</span> (res)</span>
+<span id="cb1-934"><a href="#cb1-934" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-935"><a href="#cb1-935" aria-hidden="true" tabindex="-1"></a>    <span class="do">## working table on the scale of the cluster means ybar_j*</span></span>
+<span id="cb1-936"><a href="#cb1-936" aria-hidden="true" tabindex="-1"></a>    n <span class="ot">&lt;-</span> <span class="fu">length</span> (ti)</span>
+<span id="cb1-937"><a href="#cb1-937" aria-hidden="true" tabindex="-1"></a>    ybar_j <span class="ot">&lt;-</span> ti <span class="sc">/</span> Mi</span>
+<span id="cb1-938"><a href="#cb1-938" aria-hidden="true" tabindex="-1"></a>    ybar_hh <span class="ot">&lt;-</span> <span class="fu">mean</span> (ybar_j)</span>
+<span id="cb1-939"><a href="#cb1-939" aria-hidden="true" tabindex="-1"></a>    dev <span class="ot">&lt;-</span> ybar_j <span class="sc">-</span> ybar_hh</span>
+<span id="cb1-940"><a href="#cb1-940" aria-hidden="true" tabindex="-1"></a>    s2 <span class="ot">&lt;-</span> <span class="fu">sum</span> (dev<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-941"><a href="#cb1-941" aria-hidden="true" tabindex="-1"></a>    se_ybar <span class="ot">&lt;-</span> <span class="fu">sqrt</span> (s2 <span class="sc">/</span> n)</span>
+<span id="cb1-942"><a href="#cb1-942" aria-hidden="true" tabindex="-1"></a>    working <span class="ot">&lt;-</span> <span class="fu">data.frame</span> (</span>
+<span id="cb1-943"><a href="#cb1-943" aria-hidden="true" tabindex="-1"></a>        <span class="at">j    =</span> <span class="fu">c</span> (<span class="fu">seq_len</span> (n), <span class="st">"Sum"</span>),</span>
+<span id="cb1-944"><a href="#cb1-944" aria-hidden="true" tabindex="-1"></a>        <span class="at">cl   =</span> <span class="fu">c</span> (<span class="cf">if</span> (<span class="fu">is.null</span> (cluster)) <span class="fu">rep</span> (<span class="st">""</span>, n) <span class="cf">else</span> <span class="fu">as.character</span> (cluster), <span class="st">""</span>),</span>
+<span id="cb1-945"><a href="#cb1-945" aria-hidden="true" tabindex="-1"></a>        <span class="at">M    =</span> <span class="fu">c</span> (Mi, <span class="cn">NA</span>),</span>
+<span id="cb1-946"><a href="#cb1-946" aria-hidden="true" tabindex="-1"></a>        <span class="at">t    =</span> <span class="fu">c</span> (ti, <span class="cn">NA</span>),</span>
+<span id="cb1-947"><a href="#cb1-947" aria-hidden="true" tabindex="-1"></a>        <span class="at">ybar =</span> <span class="fu">c</span> (ybar_j, <span class="fu">sum</span> (ybar_j)),</span>
+<span id="cb1-948"><a href="#cb1-948" aria-hidden="true" tabindex="-1"></a>        <span class="at">dev  =</span> <span class="fu">c</span> (dev, <span class="fu">sum</span> (dev)),</span>
+<span id="cb1-949"><a href="#cb1-949" aria-hidden="true" tabindex="-1"></a>        <span class="at">dev2 =</span> <span class="fu">c</span> (dev<span class="sc">^</span><span class="dv">2</span>, <span class="fu">sum</span> (dev<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb1-950"><a href="#cb1-950" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-951"><a href="#cb1-951" aria-hidden="true" tabindex="-1"></a>    working <span class="ot">&lt;-</span> <span class="fu">truncate_working</span> (working, <span class="at">id_col =</span> <span class="st">"j"</span>, <span class="at">head_n =</span> <span class="dv">10</span>)</span>
+<span id="cb1-952"><a href="#cb1-952" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-953"><a href="#cb1-953" aria-hidden="true" tabindex="-1"></a>    yh <span class="ot">&lt;-</span> <span class="st">"</span><span class="sc">\\</span><span class="st">hat{</span><span class="sc">\\</span><span class="st">bar y}_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span></span>
+<span id="cb1-954"><a href="#cb1-954" aria-hidden="true" tabindex="-1"></a>    th <span class="ot">&lt;-</span> <span class="st">"</span><span class="sc">\\</span><span class="st">hat{</span><span class="sc">\\</span><span class="st">bar t}_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span></span>
+<span id="cb1-955"><a href="#cb1-955" aria-hidden="true" tabindex="-1"></a>    Th <span class="ot">&lt;-</span> <span class="st">"</span><span class="sc">\\</span><span class="st">hat t_{</span><span class="sc">\\</span><span class="st">mathrm{HH}}"</span></span>
+<span id="cb1-956"><a href="#cb1-956" aria-hidden="true" tabindex="-1"></a>    fn <span class="ot">&lt;-</span> <span class="cf">function</span> (x, <span class="at">d =</span> decimals) <span class="fu">fmt_num</span> (x, <span class="at">decimals =</span> d)</span>
+<span id="cb1-957"><a href="#cb1-957" aria-hidden="true" tabindex="-1"></a>    table <span class="ot">&lt;-</span> <span class="fu">gt</span> (working) <span class="sc">|&gt;</span></span>
+<span id="cb1-958"><a href="#cb1-958" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_header</span> (<span class="at">title =</span> <span class="st">"UPSWR Cluster Sampling (Hansen-Hurwitz): Working Table"</span>,</span>
+<span id="cb1-959"><a href="#cb1-959" aria-hidden="true" tabindex="-1"></a>                    <span class="at">subtitle =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$n = %d$ draws, $N = %s$, $M_0 = %s$, $</span><span class="sc">\\</span><span class="st">bar M_U = M_0/N = %s$"</span>,</span>
+<span id="cb1-960"><a href="#cb1-960" aria-hidden="true" tabindex="-1"></a>                                            n, <span class="fu">fn</span> (N, <span class="dv">0</span>), <span class="fu">fn</span> (M0, <span class="dv">0</span>), <span class="fu">fn</span> (Mbar_U, <span class="dv">2</span>)))) <span class="sc">|&gt;</span></span>
+<span id="cb1-961"><a href="#cb1-961" aria-hidden="true" tabindex="-1"></a>        <span class="fu">cols_label</span> (</span>
+<span id="cb1-962"><a href="#cb1-962" aria-hidden="true" tabindex="-1"></a>            <span class="at">j    =</span> <span class="fu">md</span> (<span class="st">"$j$"</span>),</span>
+<span id="cb1-963"><a href="#cb1-963" aria-hidden="true" tabindex="-1"></a>            <span class="at">cl   =</span> <span class="st">"Cluster"</span>,</span>
+<span id="cb1-964"><a href="#cb1-964" aria-hidden="true" tabindex="-1"></a>            <span class="at">M    =</span> <span class="fu">md</span> (<span class="st">"$M_j^*$"</span>),</span>
+<span id="cb1-965"><a href="#cb1-965" aria-hidden="true" tabindex="-1"></a>            <span class="at">t    =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$%s$"</span>, t_label)),</span>
+<span id="cb1-966"><a href="#cb1-966" aria-hidden="true" tabindex="-1"></a>            <span class="at">ybar =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$</span><span class="sc">\\</span><span class="st">bar y_j^* = %s/M_j^*$"</span>, t_label)),</span>
+<span id="cb1-967"><a href="#cb1-967" aria-hidden="true" tabindex="-1"></a>            <span class="at">dev  =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$</span><span class="sc">\\</span><span class="st">bar y_j^* - %s$"</span>, yh)),</span>
+<span id="cb1-968"><a href="#cb1-968" aria-hidden="true" tabindex="-1"></a>            <span class="at">dev2 =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$(</span><span class="sc">\\</span><span class="st">bar y_j^* - %s)^2$"</span>, yh))</span>
+<span id="cb1-969"><a href="#cb1-969" aria-hidden="true" tabindex="-1"></a>        ) <span class="sc">|&gt;</span></span>
+<span id="cb1-970"><a href="#cb1-970" aria-hidden="true" tabindex="-1"></a>        <span class="fu">fmt_number</span> (<span class="at">columns =</span> <span class="fu">c</span> (<span class="st">"M"</span>, <span class="st">"t"</span>), <span class="at">decimals =</span> <span class="cf">if</span> (<span class="fu">all</span> (ti <span class="sc">==</span> <span class="fu">round</span> (ti))) <span class="dv">0</span> <span class="cf">else</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-971"><a href="#cb1-971" aria-hidden="true" tabindex="-1"></a>        <span class="fu">fmt_auto</span> (<span class="at">data =</span> working, <span class="at">columns =</span> <span class="fu">c</span> (<span class="st">"ybar"</span>, <span class="st">"dev"</span>, <span class="st">"dev2"</span>), <span class="at">decimals =</span> decimals) <span class="sc">|&gt;</span></span>
+<span id="cb1-972"><a href="#cb1-972" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sub_missing</span> (<span class="at">missing_text =</span> <span class="st">""</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-973"><a href="#cb1-973" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_style</span> (<span class="at">style =</span> <span class="fu">cell_text</span> (<span class="at">weight =</span> <span class="st">"bold"</span>),</span>
+<span id="cb1-974"><a href="#cb1-974" aria-hidden="true" tabindex="-1"></a>                   <span class="at">locations =</span> <span class="fu">cells_body</span> (<span class="at">rows =</span> j <span class="sc">==</span> <span class="st">"Sum"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-975"><a href="#cb1-975" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_footnote</span> (</span>
+<span id="cb1-976"><a href="#cb1-976" aria-hidden="true" tabindex="-1"></a>            <span class="at">footnote =</span> <span class="fu">md</span> (<span class="fu">sprintf</span> (<span class="st">"$s_{</span><span class="sc">\\</span><span class="st">bar y^*}^2 = </span><span class="sc">\\</span><span class="st">sum_j (</span><span class="sc">\\</span><span class="st">bar y_j^* - %s)^2/(n-1) = %s$, $s_{</span><span class="sc">\\</span><span class="st">bar y^*} = %s$."</span>,</span>
+<span id="cb1-977"><a href="#cb1-977" aria-hidden="true" tabindex="-1"></a>                                    yh, <span class="fu">fn</span> (s2), <span class="fu">fn</span> (<span class="fu">sqrt</span> (s2)))),</span>
+<span id="cb1-978"><a href="#cb1-978" aria-hidden="true" tabindex="-1"></a>            <span class="at">locations =</span> <span class="fu">cells_column_labels</span> (<span class="at">columns =</span> dev2)) <span class="sc">|&gt;</span></span>
+<span id="cb1-979"><a href="#cb1-979" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_source_note</span> (<span class="fu">md</span> (<span class="fu">sprintf</span> (</span>
+<span id="cb1-980"><a href="#cb1-980" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Mean per element: $%s = </span><span class="sc">\\</span><span class="st">dfrac{</span><span class="sc">\\</span><span class="st">sum_j </span><span class="sc">\\</span><span class="st">bar y_j^*}{n} = </span><span class="sc">\\</span><span class="st">dfrac{%s}{%d} = %s$, $</span><span class="sc">\\</span><span class="st">mathrm{SE}(%s) = </span><span class="sc">\\</span><span class="st">dfrac{s_{</span><span class="sc">\\</span><span class="st">bar y^*}}{</span><span class="sc">\\</span><span class="st">sqrt n} = %s$"</span>,</span>
+<span id="cb1-981"><a href="#cb1-981" aria-hidden="true" tabindex="-1"></a>            yh, <span class="fu">fn</span> (<span class="fu">sum</span> (ybar_j)), n, <span class="fu">fn</span> (ybar_hh), yh, <span class="fu">fn</span> (se_ybar)))) <span class="sc">|&gt;</span></span>
+<span id="cb1-982"><a href="#cb1-982" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_source_note</span> (<span class="fu">md</span> (<span class="fu">sprintf</span> (</span>
+<span id="cb1-983"><a href="#cb1-983" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Mean per cluster: $%s = </span><span class="sc">\\</span><span class="st">bar M_U</span><span class="sc">\\</span><span class="st">,%s = %s </span><span class="sc">\\</span><span class="st">times %s = %s$, $</span><span class="sc">\\</span><span class="st">mathrm{SE}(%s) = %s$"</span>,</span>
+<span id="cb1-984"><a href="#cb1-984" aria-hidden="true" tabindex="-1"></a>            th, yh, <span class="fu">fn</span> (Mbar_U, <span class="dv">2</span>), <span class="fu">fn</span> (ybar_hh), <span class="fu">fn</span> (Mbar_U <span class="sc">*</span> ybar_hh, <span class="dv">2</span>), th, <span class="fu">fn</span> (Mbar_U <span class="sc">*</span> se_ybar, <span class="dv">2</span>)))) <span class="sc">|&gt;</span></span>
+<span id="cb1-985"><a href="#cb1-985" aria-hidden="true" tabindex="-1"></a>        <span class="fu">tab_source_note</span> (<span class="fu">md</span> (<span class="fu">sprintf</span> (</span>
+<span id="cb1-986"><a href="#cb1-986" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Total: $%s = M_0</span><span class="sc">\\</span><span class="st">,%s = %s </span><span class="sc">\\</span><span class="st">times %s = %s$, $</span><span class="sc">\\</span><span class="st">mathrm{SE}(%s) = %s$"</span>,</span>
+<span id="cb1-987"><a href="#cb1-987" aria-hidden="true" tabindex="-1"></a>            Th, yh, <span class="fu">fn</span> (M0, <span class="dv">0</span>), <span class="fu">fn</span> (ybar_hh), <span class="fu">fn</span> (M0 <span class="sc">*</span> ybar_hh, <span class="dv">2</span>), Th, <span class="fu">fn</span> (M0 <span class="sc">*</span> se_ybar, <span class="dv">2</span>))))</span>
+<span id="cb1-988"><a href="#cb1-988" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">is.null</span> (cluster)) table <span class="ot">&lt;-</span> <span class="fu">cols_hide</span> (table, <span class="st">"cl"</span>)</span>
+<span id="cb1-989"><a href="#cb1-989" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-990"><a href="#cb1-990" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span> (<span class="at">estimate =</span> res<span class="sc">$</span>estimate, <span class="at">table =</span> table)</span>
+<span id="cb1-991"><a href="#cb1-991" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-992"><a href="#cb1-992" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-993"><a href="#cb1-993" aria-hidden="true" tabindex="-1"></a><span class="do">## Variance estimate of the Horvitz-Thompson total sum(y/pik) for a fixed-size</span></span>
+<span id="cb1-994"><a href="#cb1-994" aria-hidden="true" tabindex="-1"></a><span class="do">## sample drawn without replacement with inclusion probabilities pik.</span></span>
+<span id="cb1-995"><a href="#cb1-995" aria-hidden="true" tabindex="-1"></a><span class="do">## y, pik --- values and inclusion probabilities of the n sampled units</span></span>
+<span id="cb1-996"><a href="#cb1-996" aria-hidden="true" tabindex="-1"></a><span class="do">## method --- "hajek": Hajek (1964) approximation, which needs only pik (it is</span></span>
+<span id="cb1-997"><a href="#cb1-997" aria-hidden="true" tabindex="-1"></a><span class="do">##            the Sen-Yates-Grundy estimator with pi_ij approximated by</span></span>
+<span id="cb1-998"><a href="#cb1-998" aria-hidden="true" tabindex="-1"></a><span class="do">##            pi_i pi_j [1 - (1 - pi_i)(1 - pi_j) / sum_k pi_k (1 - pi_k)])</span></span>
+<span id="cb1-999"><a href="#cb1-999" aria-hidden="true" tabindex="-1"></a><span class="do">##            v = n/(n-1) sum (1 - pi_i) (y_i/pi_i - A)^2,</span></span>
+<span id="cb1-1000"><a href="#cb1-1000" aria-hidden="true" tabindex="-1"></a><span class="do">##            A = sum (1 - pi_i) y_i/pi_i / sum (1 - pi_i)</span></span>
+<span id="cb1-1001"><a href="#cb1-1001" aria-hidden="true" tabindex="-1"></a><span class="do">##            "wr": the with-replacement approximation, treating the units as</span></span>
+<span id="cb1-1002"><a href="#cb1-1002" aria-hidden="true" tabindex="-1"></a><span class="do">##            n draws with psi_i = pik/n; ignores the factor (1 - pi_i),</span></span>
+<span id="cb1-1003"><a href="#cb1-1003" aria-hidden="true" tabindex="-1"></a><span class="do">##            so it is conservative</span></span>
+<span id="cb1-1004"><a href="#cb1-1004" aria-hidden="true" tabindex="-1"></a><span class="do">##            v = n/(n-1) sum (y_i/pi_i - that/n)^2</span></span>
+<span id="cb1-1005"><a href="#cb1-1005" aria-hidden="true" tabindex="-1"></a>ht_var <span class="ot">&lt;-</span> <span class="cf">function</span> (y, pik, <span class="at">method =</span> <span class="fu">c</span> (<span class="st">"hajek"</span>, <span class="st">"wr"</span>))</span>
+<span id="cb1-1006"><a href="#cb1-1006" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb1-1007"><a href="#cb1-1007" aria-hidden="true" tabindex="-1"></a>  method <span class="ot">&lt;-</span> <span class="fu">match.arg</span> (method)</span>
+<span id="cb1-1008"><a href="#cb1-1008" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span> (y)</span>
+<span id="cb1-1009"><a href="#cb1-1009" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">&lt;-</span> y <span class="sc">/</span> pik</span>
+<span id="cb1-1010"><a href="#cb1-1010" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (method <span class="sc">==</span> <span class="st">"hajek"</span>)</span>
+<span id="cb1-1011"><a href="#cb1-1011" aria-hidden="true" tabindex="-1"></a>  {</span>
+<span id="cb1-1012"><a href="#cb1-1012" aria-hidden="true" tabindex="-1"></a>    A <span class="ot">&lt;-</span> <span class="fu">sum</span> ((<span class="dv">1</span> <span class="sc">-</span> pik) <span class="sc">*</span> u) <span class="sc">/</span> <span class="fu">sum</span> (<span class="dv">1</span> <span class="sc">-</span> pik)</span>
+<span id="cb1-1013"><a href="#cb1-1013" aria-hidden="true" tabindex="-1"></a>    n <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sum</span> ((<span class="dv">1</span> <span class="sc">-</span> pik) <span class="sc">*</span> (u <span class="sc">-</span> A)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-1014"><a href="#cb1-1014" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-1015"><a href="#cb1-1015" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span></span>
+<span id="cb1-1016"><a href="#cb1-1016" aria-hidden="true" tabindex="-1"></a>    n <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sum</span> ((u <span class="sc">-</span> <span class="fu">sum</span> (u) <span class="sc">/</span> n)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-1017"><a href="#cb1-1017" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-1018"><a href="#cb1-1018" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-1019"><a href="#cb1-1019" aria-hidden="true" tabindex="-1"></a><span class="do">## Horvitz-Thompson estimation for UPS without replacement (fixed sample size),</span></span>
+<span id="cb1-1020"><a href="#cb1-1020" aria-hidden="true" tabindex="-1"></a><span class="do">## with pik = n x / tx_pop proportional to the size variable x.</span></span>
+<span id="cb1-1021"><a href="#cb1-1021" aria-hidden="true" tabindex="-1"></a><span class="do">## ydata, pik --- y and inclusion probabilities of the n sampled units</span></span>
+<span id="cb1-1022"><a href="#cb1-1022" aria-hidden="true" tabindex="-1"></a><span class="do">## N --- number of units in the population</span></span>
+<span id="cb1-1023"><a href="#cb1-1023" aria-hidden="true" tabindex="-1"></a><span class="do">## tx_pop --- population total of x (needed for method = "ratio")</span></span>
+<span id="cb1-1024"><a href="#cb1-1024" aria-hidden="true" tabindex="-1"></a><span class="do">## method --- "total": that = sum(y/pik)</span></span>
+<span id="cb1-1025"><a href="#cb1-1025" aria-hidden="true" tabindex="-1"></a><span class="do">##            "mean": that / N</span></span>
+<span id="cb1-1026"><a href="#cb1-1026" aria-hidden="true" tabindex="-1"></a><span class="do">##            "ratio": Bhat = that / tx_pop, the total of y per unit of x</span></span>
+<span id="cb1-1027"><a href="#cb1-1027" aria-hidden="true" tabindex="-1"></a><span class="do">## variance --- see ht_var()</span></span>
+<span id="cb1-1028"><a href="#cb1-1028" aria-hidden="true" tabindex="-1"></a>upswo_est <span class="ot">&lt;-</span> <span class="cf">function</span> (ydata, pik, N, <span class="at">tx_pop =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-1029"><a href="#cb1-1029" aria-hidden="true" tabindex="-1"></a>                       <span class="at">method =</span> <span class="fu">c</span> (<span class="st">"total"</span>, <span class="st">"mean"</span>, <span class="st">"ratio"</span>),</span>
+<span id="cb1-1030"><a href="#cb1-1030" aria-hidden="true" tabindex="-1"></a>                       <span class="at">variance =</span> <span class="fu">c</span> (<span class="st">"hajek"</span>, <span class="st">"wr"</span>))</span>
+<span id="cb1-1031"><a href="#cb1-1031" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb1-1032"><a href="#cb1-1032" aria-hidden="true" tabindex="-1"></a>  method <span class="ot">&lt;-</span> <span class="fu">match.arg</span> (method)</span>
+<span id="cb1-1033"><a href="#cb1-1033" aria-hidden="true" tabindex="-1"></a>  variance <span class="ot">&lt;-</span> <span class="fu">match.arg</span> (variance)</span>
+<span id="cb1-1034"><a href="#cb1-1034" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span> (ydata)</span>
+<span id="cb1-1035"><a href="#cb1-1035" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (method <span class="sc">==</span> <span class="st">"ratio"</span> <span class="sc">&amp;&amp;</span> <span class="fu">is.null</span> (tx_pop))</span>
+<span id="cb1-1036"><a href="#cb1-1036" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span> (<span class="st">"tx_pop is required for method = </span><span class="sc">\"</span><span class="st">ratio</span><span class="sc">\"</span><span class="st">"</span>)</span>
+<span id="cb1-1037"><a href="#cb1-1037" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-1038"><a href="#cb1-1038" aria-hidden="true" tabindex="-1"></a>  scale <span class="ot">&lt;-</span> <span class="cf">switch</span> (method, <span class="at">total =</span> <span class="dv">1</span>, <span class="at">mean =</span> <span class="dv">1</span> <span class="sc">/</span> N, <span class="at">ratio =</span> <span class="dv">1</span> <span class="sc">/</span> tx_pop)</span>
+<span id="cb1-1039"><a href="#cb1-1039" aria-hidden="true" tabindex="-1"></a>  est <span class="ot">&lt;-</span> scale <span class="sc">*</span> <span class="fu">sum</span> (ydata <span class="sc">/</span> pik)</span>
+<span id="cb1-1040"><a href="#cb1-1040" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> scale <span class="sc">*</span> <span class="fu">sqrt</span> (<span class="fu">ht_var</span> (ydata, pik, variance))</span>
+<span id="cb1-1041"><a href="#cb1-1041" aria-hidden="true" tabindex="-1"></a>  mem <span class="ot">&lt;-</span> <span class="fu">qt</span> (<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se</span>
+<span id="cb1-1042"><a href="#cb1-1042" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span> (<span class="at">Est. =</span> est, <span class="at">S.E. =</span> se, <span class="at">ci.low =</span> est <span class="sc">-</span> mem, <span class="at">ci.upp =</span> est <span class="sc">+</span> mem)</span>
+<span id="cb1-1043"><a href="#cb1-1043" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 

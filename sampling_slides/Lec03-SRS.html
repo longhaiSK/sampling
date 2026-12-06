@@ -15,7 +15,7 @@
   <meta name="generator" content="quarto-1.9.37">
 
   <meta name="author" content="Longhai Li">
-  <meta name="dcterms.date" content="2026-10-27">
+  <meta name="dcterms.date" content="2026-10-28">
   <title>SRS-Slides</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -232,7 +232,7 @@ Longhai Li
 </div>
 </div>
 
-  <p class="date">2026-10-27</p>
+  <p class="date">2026-10-28</p>
 </section>
 <section>
 <section id="simple-random-sampling" class="title-slide slide level1 center" data-number="1">
@@ -1283,8 +1283,9 @@ E\left[\frac{1}{n-1}\sum_{i\in\mathcal S}(y_i-\bar y)^2\right] = E[s^2] = S^2
           .forEach(([t, k]) => document.addEventListener(t, (e) => handle(e, k), { capture: true, passive: false }));
       });
     </script>
-    <!-- Sets the slides favicon, and adds a way back to the slides index (index.html) to the reveal.js
-         slide menu: a toolbar button and a link at the top of the slide list. -->
+    <!-- Sets the slides favicon, and adds ways back to the course page (../index.html) and to the
+         slides index (index.html) to the reveal.js slide menu: a toolbar button for each and links
+         at the top of the slide list. -->
     <style>
       .slide-menu-all-presentations a {
         display: block;
@@ -1295,7 +1296,11 @@ E\left[\frac{1}{n-1}\sum_{i\in\mathcal S}(y_i-\bar y)^2\right] = E[s^2] = S^2
         border-bottom: 1px solid #555;
       }
       .slide-menu-all-presentations a:hover { background: #2a2a2a; }
-      /* Quarto draws menu toolbar icons as inline SVGs keyed by class; add one for the house icon */
+      /* Quarto draws menu toolbar icons as inline SVGs keyed by class; add a grid icon (all slides)
+         and a house icon (course page) */
+      .slide-menu-wrapper .slide-menu-toolbar .fa-th-large::before {
+        background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/></svg>');
+      }
       .slide-menu-wrapper .slide-menu-toolbar .fa-home::before {
         background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white" viewBox="0 0 16 16"><path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/></svg>');
       }
@@ -1309,7 +1314,11 @@ E\left[\frac{1}{n-1}\sum_{i\in\mathcal S}(y_i-\bar y)^2\right] = E[s^2] = S^2
       document.head.appendChild(icon);
     })();
     (function () {
-      var INDEX = "index.html";
+      // [id, href, icon class, toolbar label, full text]
+      var TARGETS = [
+        ["course-page", "../index.html", "fa-home", "Course Page", "Back to Course Page"],
+        ["all-presentations", "index.html", "fa-th-large", "All Slides", "Back to All Presentations"]
+      ];
 
       function addEntries() {
         var toolbar = document.querySelector(".slide-menu-toolbar");
@@ -1317,19 +1326,21 @@ E\left[\frac{1}{n-1}\sum_{i\in\mathcal S}(y_i-\bar y)^2\right] = E[s^2] = S^2
         if (!toolbar || !slides) return false;
         if (document.getElementById("all-presentations")) return true;
 
-        var btn = document.createElement("li");
-        btn.id = "all-presentations";
-        btn.className = "toolbar-panel-button";
-        btn.title = "Back to All Presentations";
-        btn.innerHTML = '<i class="fas fa-home"></i><br>' +
-          '<span class="slide-menu-toolbar-label">All Slides</span>';
-        btn.addEventListener("click", function () { window.location.href = INDEX; });
-        toolbar.insertBefore(btn, document.getElementById("close"));
-
-        var link = document.createElement("div");
-        link.className = "slide-menu-all-presentations";
-        link.innerHTML = '<a href="' + INDEX + '">&larr; Back to All Presentations</a>';
-        slides.insertBefore(link, slides.firstChild);
+        var close = document.getElementById("close");
+        var links = document.createElement("div");
+        links.className = "slide-menu-all-presentations";
+        TARGETS.forEach(function (t) {
+          var btn = document.createElement("li");
+          btn.id = t[0];
+          btn.className = "toolbar-panel-button";
+          btn.title = t[4];
+          btn.innerHTML = '<i class="fas ' + t[2] + '"></i><br>' +
+            '<span class="slide-menu-toolbar-label">' + t[3] + '</span>';
+          btn.addEventListener("click", function () { window.location.href = t[1]; });
+          toolbar.insertBefore(btn, close);
+          links.innerHTML += '<a href="' + t[1] + '">&larr; ' + t[4] + '</a>';
+        });
+        slides.insertBefore(links, slides.firstChild);
         return true;
       }
 

@@ -427,15 +427,13 @@ document.addEventListener("DOMContentLoaded", function() {
     bar.appendChild(spacer);
     // the tool links of the sidebar header (book: sidebar: tools in _quarto.yml, e.g. the
     // course page, then the source code from repo-url) move to the bar, left of the settings
-    let firstTool = null;
     document.querySelectorAll('#quarto-sidebar .sidebar-tools-main a').forEach(a => {
       const g = a.cloneNode(true);
       g.className = 'tb-btn tb-tool';
       if (a.querySelector('.bi-github')) g.id = 'tb-github';
       bar.appendChild(g);
-      firstTool = firstTool || g;
     });
-    // the book search box moves from the sidebar to the bar, left of the GitHub link
+    // the book search box moves from the sidebar to the bar, right of the tool links
     const search = document.getElementById('quarto-search');
     if (search) {
       const holder = document.createElement('div');
@@ -457,7 +455,7 @@ document.addEventListener("DOMContentLoaded", function() {
         if (!e.target.closest('#tb-search, .aa-Panel')) closeSearch();
       });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSearch(); });
-      bar.insertBefore(holder, firstTool);
+      bar.appendChild(holder);
     }
     bar.appendChild(gear);
     document.body.insertAdjacentElement('afterbegin', bar);

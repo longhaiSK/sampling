@@ -425,14 +425,15 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     bar.appendChild(book);
     bar.appendChild(spacer);
-    // the source-code link of the sidebar header moves to the bar, left of the settings
-    const gh = document.querySelector('#quarto-sidebar .sidebar-tools-main a');
-    if (gh) {
-      const g = gh.cloneNode(true);
-      g.id = 'tb-github'; g.className = 'tb-btn';
+    // the tool links of the sidebar header (book: sidebar: tools in _quarto.yml, e.g. the
+    // course page, then the source code from repo-url) move to the bar, left of the settings
+    document.querySelectorAll('#quarto-sidebar .sidebar-tools-main a').forEach(a => {
+      const g = a.cloneNode(true);
+      g.className = 'tb-btn tb-tool';
+      if (a.querySelector('.bi-github')) g.id = 'tb-github';
       bar.appendChild(g);
-    }
-    // the book search box moves from the sidebar to the bar, left of the GitHub link
+    });
+    // the book search box moves from the sidebar to the bar, right of the tool links
     const search = document.getElementById('quarto-search');
     if (search) {
       const holder = document.createElement('div');
@@ -454,8 +455,7 @@ document.addEventListener("DOMContentLoaded", function() {
         if (!e.target.closest('#tb-search, .aa-Panel')) closeSearch();
       });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSearch(); });
-      const ghEl = document.getElementById('tb-github');
-      bar.insertBefore(holder, ghEl || null);
+      bar.appendChild(holder);
     }
     bar.appendChild(gear);
     document.body.insertAdjacentElement('afterbegin', bar);
