@@ -509,6 +509,41 @@ document.addEventListener("DOMContentLoaded", function() {
     body.classList.add('has-topbar');
   }
 
+  // --- PART H: WIDE TABLES ---
+  // a table that is not already inside a scrolling box (gt tables are) is wrapped in
+  // one (.table-scroll in bookstyles.css), so a wide table scrolls sideways instead
+  // of widening the page; a wrapped table is skipped the next time
+  function wrapWideTables() {
+    const content = document.getElementById('quarto-document-content');
+    if (!content) return;
+    content.querySelectorAll('table').forEach(t => {
+      for (let p = t.parentElement; p && p !== content; p = p.parentElement) {
+        if (getComputedStyle(p).overflowX !== 'visible') return;
+      }
+      const box = document.createElement('div');
+      box.className = 'table-scroll';
+      t.parentNode.insertBefore(box, t);
+      box.appendChild(t);
+    });
+  }
+
+  // --- PART I: HEADING TEXT ---
+  // a numbered heading is a flex row (bookstyles.css): number, text, anchor link. Its
+  // text is wrapped in one span, or else each piece of it (plain text, code, math)
+  // would be a flex item of its own, squeezed side by side instead of wrapping as a line
+  function wrapHeadingText() {
+    document.querySelectorAll('#quarto-document-content :is(h2, h3, h4, h5, h6).anchored').forEach(h => {
+      if (h.querySelector(':scope > .header-text')) return;
+      const nodes = Array.from(h.childNodes).filter(n =>
+        !(n.nodeType === 1 && (n.classList.contains('header-section-number') || n.classList.contains('anchorjs-link'))));
+      if (!nodes.length) return;
+      const span = document.createElement('span');
+      span.className = 'header-text';
+      h.insertBefore(span, nodes[0]);
+      nodes.forEach(n => span.appendChild(n));
+    });
+  }
+
   // --- EXECUTION ---
   function run() {
     try { createSidebarToggle(); } catch(e) { console.error(e); }
@@ -517,6 +552,8 @@ document.addEventListener("DOMContentLoaded", function() {
     try { createTopBar(); } catch(e) { console.error(e); }
     try { formatChapters(); } catch(e) { console.error(e); }
     try { moveToc(); } catch(e) { console.error(e); }
+    try { wrapWideTables(); } catch(e) { console.error(e); }
+    try { wrapHeadingText(); } catch(e) { console.error(e); }
     document.querySelector('#quarto-sidebar .sidebar-menu-container')?.classList.add('loaded');
   }
 

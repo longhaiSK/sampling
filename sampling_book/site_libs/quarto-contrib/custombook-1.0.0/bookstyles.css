@@ -79,7 +79,10 @@ h2.anchored, h3.anchored, h4.anchored, h5.anchored, h6.anchored {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-h2 .header-section-number, h3 .header-section-number { flex: 0 0 auto; }
+/* the section number never shrinks or breaks, at any heading level */
+.anchored > .header-section-number { flex: 0 0 auto; }
+/* the heading text (one span, merge-toc.js) shrinks and wraps as a line */
+.anchored > .header-text { flex: 0 1 auto; min-width: 0; }
 h2.anchored .anchorjs-link, h3.anchored .anchorjs-link { margin-left: auto; flex: 0 0 auto; }
 
 /* Header text is left-aligned everywhere.  Without this, headings inherit
@@ -974,4 +977,32 @@ body.sidebar-closed #custom-sidebar-toggle .sb-icon-closed { display: inline; }
   #quarto-sidebar .sidebar-menu-container > ul > li.sidebar-item .sidebar-item-container { display: none !important; }
   #sidebar-collapse-row { display: none !important; }
   .toc-num { margin-right: 0.4em; }
+}
+
+
+/* =========================================
+   WIDE EQUATIONS, TABLES AND FORMULAS
+   Anything wider than the text column scrolls sideways on its own instead of
+   widening the whole page (on a phone that made the page zoom out).
+   ========================================= */
+/* a display equation: MathJax keeps its own width (a numbered equation has a
+   min-width that fits the number), and the span around it scrolls */
+#quarto-document-content .math.display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+/* a table not already in a scrolling box: merge-toc.js wraps it in this */
+#quarto-document-content .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+/* an inline formula wider than its paragraph: num_eq.js marks it, and it gets a
+   line of its own that scrolls */
+#quarto-document-content .math.inline.math-wide {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
 }

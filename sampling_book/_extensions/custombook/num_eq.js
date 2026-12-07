@@ -22,6 +22,22 @@ window.MathJax = {
       };
       // 5. Run MathJax startup
       MathJax.startup.defaultReady();
+      // 6. After the first typeset, an inline formula wider than its paragraph is
+      //    marked .math-wide: bookstyles.css puts it on a line of its own that
+      //    scrolls, so it does not widen the page on a phone. Checked again on resize.
+      MathJax.startup.promise.then(() => {
+        const mark = () => document.querySelectorAll('#quarto-document-content .math.inline').forEach(s => {
+          const m = s.querySelector('mjx-math');
+          const block = s.parentElement && s.parentElement.closest('p, li, dd, td, th, blockquote, div');
+          if (!m || !block) return;
+          const cs = getComputedStyle(block);
+          const room = block.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          s.classList.toggle('math-wide', m.getBoundingClientRect().width > room + 1);
+        });
+        mark();
+        let timer;
+        window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(mark, 150); });
+      });
     }
   }
 };

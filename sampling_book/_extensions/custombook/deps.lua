@@ -16,6 +16,14 @@ local function is_landing(meta)
   return pandoc.path.make_relative(input, root) == "index.qmd"
 end
 
+-- `drawing: true` (top level of _quarto.yml, or of one page) adds the drawing layer
+-- (draw.js): a pencil button in the top bar to annotate the page and an easel button
+-- for a whiteboard, with pen, highlighter and stroke eraser. The notes are kept in the
+-- reader's browser.
+local function truthy(v)
+  return v ~= nil and (v == true or pandoc.utils.stringify(v) == "true")
+end
+
 local function escape_attr(s)
   return (s:gsub("&", "&amp;"):gsub('"', "&quot;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
 end
@@ -67,6 +75,14 @@ function Pandoc(doc)
         name = "custombook-landing",
         version = "1.0.0",
         stylesheets = { "landing.css" }
+      })
+    end
+    if truthy(doc.meta.drawing) then
+      quarto.doc.add_html_dependency({
+        name = "custombook-draw",
+        version = "1.0.0",
+        stylesheets = { "draw.css" },
+        scripts = { "draw.js" }
       })
     end
     local tags = home_meta(doc.meta)
