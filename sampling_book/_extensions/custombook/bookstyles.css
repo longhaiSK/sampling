@@ -119,6 +119,15 @@ h1, h2, h3, h4, h5, h6,
   font-weight: normal;
 }
 
+/* a chapter list (::: {.chapter-list}, e.g. on the landing page) numbers its
+   chapters 1. 2. and its appendices A. B. instead */
+#quarto-content .chapter-list ol > li::marker {
+  content: counter(list-item) ". ";
+}
+#quarto-content .chapter-list ol[type="A"] > li::marker {
+  content: counter(list-item, upper-alpha) ". ";
+}
+
 /* =========================================
    5. IMAGES & RESPONSIVENESS
    ========================================= */
