@@ -13,6 +13,10 @@
   
   /* PARAMETER: Mini (Collapsed) Sidebar Width */
   --quarto-sidebar-mini-width: 65px;
+
+  /* PARAMETER: Largest width of an image (a figure stays this size when the
+     view menu's Page width is Full width) */
+  --image-max-width: 800px;
 }
 
 /* =========================================
@@ -137,7 +141,7 @@ h1, h2, h3, h4, h5, h6,
 main img:not(.logo),
 .contents img:not(.logo),
 #main img:not(.logo) {
-  max-width: 100% !important;
+  max-width: min(100%, var(--image-max-width, 800px)) !important;
   width: 90% !important;
   height: auto;
   margin: 1em auto;
