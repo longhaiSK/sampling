@@ -38,6 +38,14 @@ end
 --     icon: house                   # a Bootstrap icon name (default house)
 -- A relative href is taken from the project root, like the other paths in _quarto.yml.
 -- The filter hands the link to merge-toc.js in <meta name="custombook-home-*"> tags.
+
+-- true when a file or folder exists at this path
+local function path_exists(p)
+  local f = io.open(p, "r")
+  if f then f:close() return true end
+  return os.rename(p, p) and true or false
+end
+
 local function home_meta(meta)
   local home = meta.home
   if home == nil then return nil end
@@ -50,10 +58,17 @@ local function home_meta(meta)
     href = pandoc.utils.stringify(home)
   end
   if href == nil or href == "" then return nil end
-  -- a relative path is from the project root; make it relative to this page
+  -- A relative path is from the project root; it has to become relative to this page.
+  -- Quarto already does that for a path in _quarto.yml that names an existing file or
+  -- folder (so on a page in a subfolder it now resolves from the page); a path to
+  -- something not there yet is left as written, and gets the way up to the root here.
   local offset = quarto.project.offset
+  local input = quarto.doc.input_file
   if offset and offset ~= "" and offset ~= "." and not href:match("^%a[%w+.-]*:") and not href:match("^[/#]") then
-    href = offset .. "/" .. href
+    local target = href:gsub("[?#].*$", "")
+    local resolved = input and target ~= "" and
+      path_exists(pandoc.path.join({ pandoc.path.directory(input), target }))
+    if not resolved then href = offset .. "/" .. href end
   end
   return string.format(
     '<meta name="custombook-home-href" content="%s">\n' ..
