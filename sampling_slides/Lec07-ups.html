@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.9.37">
 
   <meta name="author" content="Longhai Li">
-  <meta name="dcterms.date" content="2026-11-23">
+  <meta name="dcterms.date" content="2026-12-09">
   <title>UPS-Slides</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -227,7 +227,7 @@ Longhai Li
 </div>
 </div>
 
-  <p class="date">2026-11-23</p>
+  <p class="date">2026-12-09</p>
 </section>
 <section>
 <section id="the-hansenhurwitz-estimator-upswr" class="title-slide slide level1 center" data-number="1">
@@ -724,24 +724,22 @@ s_u^2=\frac{2208.3}{4}=552.1,\qquad
 <p>Using the size at the <strong>design</strong> stage (HH) gives the smallest SE here; the next section explains when.</p>
 </section></section>
 <section>
-<section id="comparison-of-the-hh-ratio-and-average-estimators-of-the-total" class="title-slide slide level1 center" data-number="4">
-<h1><span class="header-section-number">4</span> Comparison of the HH, Ratio and Average Estimators of the Total</h1>
+<section id="comparison-of-the-hh-ratio-and-average-estimators-of-the-mean" class="title-slide slide level1 center" data-number="4">
+<h1><span class="header-section-number">4</span> Comparison of the HH, Ratio and Average Estimators of the Mean</h1>
 
 </section>
-<section id="three-estimators-of-the-total" class="slide level2 smaller">
-<h2>Three Estimators of the Total</h2>
-<p>Residuals about the line through the origin: <span class="math display">
-d_i=y_i-Bx_i,\qquad B=\frac{t}{t_x},\qquad \sum_{i=1}^N d_i=0 .
+<section id="three-estimators-of-the-mean" class="slide level2 smaller">
+<h2>Three Estimators of the Mean</h2>
+<p>Relative size <span class="math inline">w^x_i=x_i/\bar x_U=N\psi_i</span>; residuals about the line through the origin: <span class="math display">
+d_i=y_i-Bx_i,\qquad B=\frac{\bar y_U}{\bar x_U},\qquad \sum_{i=1}^N d_i=0 .
 </span></p>
 <ul>
-<li><strong>Sample average</strong> (SRS, ignores <span class="math inline">x_i</span>): <span class="math inline">\hat t_{\mathrm{avg}}=N\bar y</span>, <span class="math inline">\displaystyle V(\hat t_{\mathrm{avg}})=\Big(1-\frac nN\Big)\frac{N^2S_y^2}{n}</span>.</li>
-<li><strong>Ratio</strong> (SRS, <span class="math inline">x_i</span> at the estimation stage): <span class="math inline">\hat t_r=t_x\,\bar y/\bar x</span>; an SRS selects every unit with probability <span class="math inline">1/N</span>, so <span class="math display">
-V(\hat t_r)\approx\Big(1-\frac nN\Big)\frac{N^2S_d^2}{n}\approx\Big(1-\frac nN\Big)\frac1n\sum_{i=1}^N\frac{d_i^2}{1/N}.
-</span></li>
-<li><strong>HH</strong> (UPSWR, <span class="math inline">x_i</span> at the design stage, <span class="math inline">\psi_i=x_i/t_x</span>): each draw deviates by a scaled residual, <span class="math display">
-\frac{y_i}{\psi_i}-t=\frac{d_i}{\psi_i}
+<li><strong>Sample average</strong> (SRS, ignores <span class="math inline">x_i</span>): <span class="math inline">\bar y</span>, <span class="math inline">\displaystyle V(\bar y)=\Big(1-\frac nN\Big)\frac{S_y^2}{n}</span>, <span class="math inline">\ S_y^2=\frac{1}{N-1}\sum_{i=1}^N(y_i-\bar y_U)^2</span>.</li>
+<li><strong>Ratio</strong> (SRS, <span class="math inline">x_i</span> at the estimation stage): <span class="math inline">\hat{\bar y}_r=\bar x_U\,\bar y/\bar x</span>, <span class="math inline">\displaystyle V(\hat{\bar y}_r)\approx\Big(1-\frac nN\Big)\frac{S_d^2}{n}</span>, <span class="math inline">\ S_d^2=\frac{1}{N-1}\sum_{i=1}^N d_i^2</span>.</li>
+<li><strong>HH</strong> (UPSWR, <span class="math inline">x_i</span> at the design stage, <span class="math inline">\psi_i=x_i/t_x</span>): <span class="math inline">\hat{\bar y}_{\mathrm{HH}}=\hat t_{\mathrm{HH}}/N=\frac1n\sum_{j=1}^n y_j^*/w^{x*}_j</span>; each draw deviates by a scaled residual, <span class="math display">
+\frac{y_i}{w^x_i}-\bar y_U=\frac{d_i}{w^x_i}
 \quad\Longrightarrow\quad
-V(\hat t_{\mathrm{HH}})=\frac1n\sum_{i=1}^N\frac{d_i^2}{\psi_i}.
+V(\hat{\bar y}_{\mathrm{HH}})=\frac1n\sum_{i=1}^N\psi_i\frac{d_i^2}{(w^x_i)^2}=\frac{1}{nN}\sum_{i=1}^N\frac{d_i^2}{w^x_i}.
 </span></li>
 </ul>
 </section>
@@ -758,7 +756,7 @@ V(\hat t_{\mathrm{HH}})=\frac1n\sum_{i=1}^N\frac{d_i^2}{\psi_i}.
 <thead>
 <tr class="header">
 <th style="text-align: left;">Estimator</th>
-<th style="text-align: center;">Estimator of <span class="math inline">t</span></th>
+<th style="text-align: center;">Estimator of <span class="math inline">\bar y_U</span></th>
 <th style="text-align: center;">Variance</th>
 <th style="text-align: left;"><span class="math inline">x_i</span> used at</th>
 <th style="text-align: left;">Unbiased?</th>
@@ -767,79 +765,69 @@ V(\hat t_{\mathrm{HH}})=\frac1n\sum_{i=1}^N\frac{d_i^2}{\psi_i}.
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Sample average (SRS)</td>
-<td style="text-align: center;"><span class="math inline">N\bar y</span></td>
-<td style="text-align: center;"><span class="math inline">\Big(1-\dfrac nN\Big)\dfrac{N^2S_y^2}{n}</span></td>
+<td style="text-align: center;"><span class="math inline">\bar y</span></td>
+<td style="text-align: center;"><span class="math inline">\Big(1-\dfrac nN\Big)\dfrac{1}{n(N-1)}\sum\limits_{i=1}^N(y_i-\bar y_U)^2</span></td>
 <td style="text-align: left;">not used</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Ratio (SRS)</td>
-<td style="text-align: center;"><span class="math inline">t_x\,\dfrac{\bar y}{\bar x}</span></td>
-<td style="text-align: center;"><span class="math inline">\approx\Big(1-\dfrac nN\Big)\dfrac1n\sum\limits_{i=1}^N\dfrac{d_i^2}{1/N}</span></td>
+<td style="text-align: center;"><span class="math inline">\bar x_U\,\dfrac{\bar y}{\bar x}</span></td>
+<td style="text-align: center;"><span class="math inline">\approx\Big(1-\dfrac nN\Big)\dfrac{1}{n(N-1)}\sum\limits_{i=1}^N d_i^2</span></td>
 <td style="text-align: left;">estimation stage</td>
 <td style="text-align: left;">slightly biased</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">HH (UPSWR)</td>
-<td style="text-align: center;"><span class="math inline">\dfrac1n\sum\limits_{j=1}^n\dfrac{y_j^*}{\psi_j^*}</span></td>
-<td style="text-align: center;"><span class="math inline">\dfrac1n\sum\limits_{i=1}^N\dfrac{d_i^2}{\psi_i}</span></td>
+<td style="text-align: center;"><span class="math inline">\dfrac1n\sum\limits_{j=1}^n\dfrac{y_j^*}{w^{x*}_j}</span></td>
+<td style="text-align: center;"><span class="math inline">\dfrac{1}{nN}\sum\limits_{i=1}^N\dfrac{d_i^2}{w^x_i}</span></td>
 <td style="text-align: left;">design stage</td>
 <td style="text-align: left;">exactly unbiased</td>
 </tr>
 </tbody>
 </table>
-<p>For the mean, divide the estimators by <span class="math inline">N</span> and the variances by <span class="math inline">N^2</span>.</p>
+<p>For the total, multiply the estimators by <span class="math inline">N</span> and the variances by <span class="math inline">N^2</span>.</p>
 </section>
 <section id="on-a-common-scale" class="slide level2 smaller">
 <h2>On a Common Scale</h2>
-<p>Ignoring the fpc, each variance is <span class="math inline">\frac1n\sum_i</span> (squared deviation)/(selection probability of unit <span class="math inline">i</span>):</p>
+<p>Ignoring the fpc and <span class="math inline">N-1</span> vs <span class="math inline">N</span>, each variance is <span class="math inline">\dfrac{1}{nN}\times</span> a sum, so compare the three sums:</p>
 <table class="caption-top">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Estimator</th>
 <th style="text-align: center;">Term of unit <span class="math inline">i</span></th>
-<th style="text-align: center;">Same, as <span class="math inline">N\times</span> (squared deviation) / (relative size)</th>
 <th style="text-align: left;">Spread of <span class="math inline">y</span> about</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Sample average</td>
-<td style="text-align: center;"><span class="math inline">\dfrac{(y_i-\bar y_U)^2}{1/N}</span></td>
-<td style="text-align: center;"><span class="math inline">\dfrac{N(y_i-\bar y_U)^2}{1}</span></td>
+<td style="text-align: center;"><span class="math inline">(y_i-\bar y_U)^2</span></td>
 <td style="text-align: left;">the flat line <span class="math inline">\bar y_U</span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Ratio</td>
-<td style="text-align: center;"><span class="math inline">\dfrac{d_i^2}{1/N}</span></td>
-<td style="text-align: center;"><span class="math inline">\dfrac{N\,d_i^2}{1}</span></td>
+<td style="text-align: center;"><span class="math inline">d_i^2</span></td>
 <td style="text-align: left;">the line <span class="math inline">y=Bx</span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">HH</td>
-<td style="text-align: center;"><span class="math inline">\dfrac{d_i^2}{\psi_i}</span></td>
-<td style="text-align: center;"><span class="math inline">\dfrac{N\,d_i^2}{x_i/\bar x_U}=\dfrac{N\,d_i^2}{w^x_i}</span></td>
+<td style="text-align: center;"><span class="math inline">d_i^2/w^x_i</span></td>
 <td style="text-align: left;">the line <span class="math inline">y=Bx</span></td>
 </tr>
 </tbody>
 </table>
-<p>Since <span class="math inline">\psi_i=x_i/t_x=\dfrac{1}{N}\dfrac{x_i}{\bar x_U}</span>: the three terms differ only in the divisor, <span class="math inline">1</span> for SRS, <span class="math inline">w^x_i=x_i/\bar x_U</span> for HH.</p>
+<p>The terms differ only in the divisor: <span class="math inline">1</span> for SRS, the relative size <span class="math inline">w^x_i=x_i/\bar x_U</span> for HH.</p>
 <ul>
 <li><strong>Ratio vs average:</strong> <span class="math inline">y_i-\bar y_U=d_i+B(x_i-\bar x_U)</span>. If <span class="math inline">y\approx Bx</span>, the ratio estimator removes the spread due to <span class="math inline">x</span>; if <span class="math inline">y</span> is unrelated to <span class="math inline">x</span>, <span class="math inline">d_i</span> <em>adds</em> it and the average wins.</li>
-<li><strong>HH vs ratio:</strong> the same <span class="math inline">d_i^2</span>, divided by <span class="math inline">\psi_i</span> instead of <span class="math inline">1/N</span>. Units with <span class="math inline">\psi_i&gt;1/N</span> (larger than average) are <strong>downweighted</strong>, since they are already drawn more often.</li>
+<li><strong>HH vs ratio:</strong> the same <span class="math inline">d_i^2</span>, divided by <span class="math inline">w^x_i</span> instead of <span class="math inline">1</span>. Units with <span class="math inline">w^x_i&gt;1</span> (larger than average) are <strong>downweighted</strong>, since they are already drawn more often.</li>
 </ul>
 </section>
 <section id="when-does-ups-beat-the-ratio-estimator" class="slide level2 smaller">
 <h2>When Does UPS Beat the Ratio Estimator?</h2>
 <p><span class="math display">
-V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1{\psi_i}\Big)
-=\frac Nn\sum_{i=1}^N d_i^2\Big(1-\frac{\bar x_U}{x_i}\Big),
+V(\hat{\bar y}_r)-V(\hat{\bar y}_{\mathrm{HH}})\approx\frac{1}{nN}\sum_{i=1}^N d_i^2\Big(1-\frac1{w^x_i}\Big)
+=\frac{1}{nN}\sum_{i=1}^N d_i^2\Big(1-\frac{\bar x_U}{x_i}\Big),
 </span> so HH wins exactly when the units with large residuals are larger than average: <span class="math display">
 \boxed{H_d=\frac{\sum_{i=1}^N d_i^2}{\sum_{i=1}^N d_i^2/x_i}&gt;\bar x_U}
 </span> If <span class="math inline">d_i^2\approx\sigma^2x_i^{\gamma}</span>:</p>
@@ -883,20 +871,20 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 </section>
 <section id="toy-example-four-supermarkets" class="slide level2 smaller">
 <h2>Toy Example: Four Supermarkets</h2>
-<p>Floor areas <span class="math inline">x_i</span>, <span class="math inline">t_x=1600</span>, <span class="math inline">\psi_i=x_i/t_x</span> against <span class="math inline">1/N=0.25</span> in an SRS, <span class="math inline">w^x_i=x_i/\bar x_U=N\psi_i</span>; <span class="math inline">t=300</span>, <span class="math inline">B=0.1875</span>, <span class="math inline">d_i=y_i-Bx_i</span>. One-draw variances (the sum of each column). <strong>Sales proportional to floor area:</strong></p>
+<p>Floor areas <span class="math inline">x_i</span>, <span class="math inline">\bar x_U=400</span>, <span class="math inline">w^x_i=x_i/\bar x_U=N\psi_i</span>; mean sales <span class="math inline">\bar y_U=75</span>, <span class="math inline">B=0.1875</span>, <span class="math inline">d_i=y_i-Bx_i</span>. Compare the three sums; the variances of the estimators of <span class="math inline">\bar y_U</span> for one draw are Sum/<span class="math inline">N</span>. <strong>Sales proportional to floor area:</strong></p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<table class="caption-top" style="width:100%;">
+<table class="caption-top">
 <colgroup>
-<col style="width: 14%">
-<col style="width: 4%">
-<col style="width: 4%">
+<col style="width: 23%">
 <col style="width: 6%">
 <col style="width: 6%">
-<col style="width: 5%">
-<col style="width: 15%">
+<col style="width: 9%">
 <col style="width: 8%">
-<col style="width: 35%">
+<col style="width: 7%">
+<col style="width: 19%">
+<col style="width: 8%">
+<col style="width: 14%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -906,9 +894,9 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 <th style="text-align: right;"><span class="math inline">\psi_i</span></th>
 <th style="text-align: right;"><span class="math inline">w^x_i</span></th>
 <th style="text-align: right;"><span class="math inline">d_i</span></th>
-<th style="text-align: right;"><span class="math inline">N(y_i-\bar y_U)^2</span></th>
-<th style="text-align: right;"><span class="math inline">N\,d_i^2</span></th>
-<th style="text-align: right;"><span class="math inline">\dfrac{d_i^2}{\psi_i}=\dfrac{N d_i^2}{w^x_i}</span></th>
+<th style="text-align: right;"><span class="math inline">(y_i-\bar y_U)^2</span></th>
+<th style="text-align: right;"><span class="math inline">d_i^2</span></th>
+<th style="text-align: right;"><span class="math inline">d_i^2/w^x_i</span></th>
 </tr>
 </thead>
 <tbody>
@@ -919,9 +907,9 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 <td style="text-align: right;">0.0625</td>
 <td style="text-align: right;">0.25</td>
 <td style="text-align: right;">-7.75</td>
-<td style="text-align: right;">16,384</td>
+<td style="text-align: right;">4,096.0</td>
+<td style="text-align: right;">60.1</td>
 <td style="text-align: right;">240.2</td>
-<td style="text-align: right;">961</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">B</td>
@@ -930,9 +918,9 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 <td style="text-align: right;">0.1250</td>
 <td style="text-align: right;">0.50</td>
 <td style="text-align: right;">-17.50</td>
-<td style="text-align: right;">12,100</td>
-<td style="text-align: right;">1,225.0</td>
-<td style="text-align: right;">2,450</td>
+<td style="text-align: right;">3,025.0</td>
+<td style="text-align: right;">306.2</td>
+<td style="text-align: right;">612.5</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">C</td>
@@ -941,9 +929,9 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 <td style="text-align: right;">0.1875</td>
 <td style="text-align: right;">0.75</td>
 <td style="text-align: right;">-32.25</td>
-<td style="text-align: right;">10,404</td>
-<td style="text-align: right;">4,160.2</td>
-<td style="text-align: right;">5,547</td>
+<td style="text-align: right;">2,601.0</td>
+<td style="text-align: right;">1,040.1</td>
+<td style="text-align: right;">1,386.8</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">D</td>
@@ -952,43 +940,54 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 <td style="text-align: right;">0.6250</td>
 <td style="text-align: right;">2.50</td>
 <td style="text-align: right;">57.50</td>
-<td style="text-align: right;">115,600</td>
-<td style="text-align: right;">13,225.0</td>
-<td style="text-align: right;">5,290</td>
+<td style="text-align: right;">28,900.0</td>
+<td style="text-align: right;">3,306.2</td>
+<td style="text-align: right;">1,322.5</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Variance</strong> (Sum)</td>
+<td style="text-align: left;"><strong>Sum</strong></td>
 <td style="text-align: right;">1,600</td>
 <td style="text-align: right;">300</td>
 <td style="text-align: right;">1.0000</td>
 <td style="text-align: right;">4.00</td>
 <td style="text-align: right;">0.00</td>
-<td style="text-align: right;">154,488</td>
-<td style="text-align: right;">18,850.5</td>
-<td style="text-align: right;">14,248</td>
+<td style="text-align: right;">38,622.0</td>
+<td style="text-align: right;">4,712.6</td>
+<td style="text-align: right;">3,562.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Variance</strong> (Sum/<span class="math inline">N</span>)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">9,655.5</td>
+<td style="text-align: right;">1,178.2</td>
+<td style="text-align: right;">890.5</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Store D has the largest residual and <span class="math inline">\psi_D=0.625&gt;1/N</span>: HH divides <span class="math inline">d_D^2</span> by <span class="math inline">0.625</span> instead of <span class="math inline">0.25</span>, i.e.&nbsp;<span class="math inline">Nd_D^2</span> by <span class="math inline">w^x_D=2.5</span> instead of <span class="math inline">1</span>. HH <span class="math inline">&lt;</span> ratio <span class="math inline">\ll</span> average; here <span class="math inline">H_d=529&gt;\bar x_U=400</span>.</p>
+<p>Store D has the largest residual and <span class="math inline">w^x_D=2.5&gt;1</span>: HH divides <span class="math inline">d_D^2</span> by <span class="math inline">2.5</span> instead of <span class="math inline">1</span>. HH <span class="math inline">&lt;</span> ratio <span class="math inline">\ll</span> average; here <span class="math inline">H_d=529&gt;\bar x_U=400</span>.</p>
 </section>
 <section id="toy-example-sales-unrelated-to-floor-area" class="slide level2 smaller">
 <h2>Toy Example: Sales Unrelated to Floor Area</h2>
-<p>The same stores and the same total <span class="math inline">t=300</span>, but the sales hardly vary:</p>
+<p>The same stores and the same mean <span class="math inline">\bar y_U=75</span>, but the sales hardly vary:</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <table class="caption-top">
 <colgroup>
-<col style="width: 14%">
-<col style="width: 4%">
-<col style="width: 4%">
-<col style="width: 6%">
+<col style="width: 22%">
 <col style="width: 5%">
 <col style="width: 5%">
-<col style="width: 14%">
 <col style="width: 8%">
-<col style="width: 35%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 18%">
+<col style="width: 8%">
+<col style="width: 13%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -998,9 +997,9 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 <th style="text-align: right;"><span class="math inline">\psi_i</span></th>
 <th style="text-align: right;"><span class="math inline">w^x_i</span></th>
 <th style="text-align: right;"><span class="math inline">d_i</span></th>
-<th style="text-align: right;"><span class="math inline">N(y_i-\bar y_U)^2</span></th>
-<th style="text-align: right;"><span class="math inline">N\,d_i^2</span></th>
-<th style="text-align: right;"><span class="math inline">\dfrac{d_i^2}{\psi_i}=\dfrac{N d_i^2}{w^x_i}</span></th>
+<th style="text-align: right;"><span class="math inline">(y_i-\bar y_U)^2</span></th>
+<th style="text-align: right;"><span class="math inline">d_i^2</span></th>
+<th style="text-align: right;"><span class="math inline">d_i^2/w^x_i</span></th>
 </tr>
 </thead>
 <tbody>
@@ -1011,9 +1010,9 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 <td style="text-align: right;">0.0625</td>
 <td style="text-align: right;">0.25</td>
 <td style="text-align: right;">41.25</td>
-<td style="text-align: right;">900</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">1,701.6</td>
 <td style="text-align: right;">6,806.2</td>
-<td style="text-align: right;">27,225</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">B</td>
@@ -1022,9 +1021,9 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 <td style="text-align: right;">0.1250</td>
 <td style="text-align: right;">0.50</td>
 <td style="text-align: right;">42.50</td>
-<td style="text-align: right;">100</td>
-<td style="text-align: right;">7,225.0</td>
-<td style="text-align: right;">14,450</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">1,806.2</td>
+<td style="text-align: right;">3,612.5</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">C</td>
@@ -1033,9 +1032,9 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 <td style="text-align: right;">0.1875</td>
 <td style="text-align: right;">0.75</td>
 <td style="text-align: right;">33.75</td>
-<td style="text-align: right;">900</td>
-<td style="text-align: right;">4,556.2</td>
-<td style="text-align: right;">6,075</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">1,139.1</td>
+<td style="text-align: right;">1,518.8</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">D</td>
@@ -1044,20 +1043,31 @@ V(\hat t_r)-V(\hat t_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\Big(N-\frac1
 <td style="text-align: right;">0.6250</td>
 <td style="text-align: right;">2.50</td>
 <td style="text-align: right;">-117.50</td>
-<td style="text-align: right;">100</td>
-<td style="text-align: right;">55,225.0</td>
-<td style="text-align: right;">22,090</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">13,806.2</td>
+<td style="text-align: right;">5,522.5</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Variance</strong> (Sum)</td>
+<td style="text-align: left;"><strong>Sum</strong></td>
 <td style="text-align: right;">1,600</td>
 <td style="text-align: right;">300</td>
 <td style="text-align: right;">1.0000</td>
 <td style="text-align: right;">4.00</td>
 <td style="text-align: right;">0.00</td>
-<td style="text-align: right;">2,000</td>
-<td style="text-align: right;">73,812.5</td>
-<td style="text-align: right;">69,840</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">18,453.1</td>
+<td style="text-align: right;">17,460.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Variance</strong> (Sum/<span class="math inline">N</span>)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">4,613.3</td>
+<td style="text-align: right;">4,365.0</td>
 </tr>
 </tbody>
 </table>

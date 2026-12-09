@@ -493,71 +493,78 @@ t_hat |> format_est_gt("hh_total")
 (t_hat / 100) |> format_est_gt("hh_B")        # B: divide by t_x
 ```
 
-## Comparison of the HH, Ratio, and Average Estimators of the Total {#sec-ups-compare}
+## Comparison of the HH, Ratio, and Average Estimators of the Mean {#sec-ups-compare}
 
 The HH estimator uses the size variable $x_i$ at the **design** stage, through the selection probabilities
 $\psi_i$. With a simple random sample, the same information can instead be used at the **estimation** stage,
 by the ratio estimator, or ignored, by the sample average. This section compares the three estimators of the
-total $t$: their variances, a toy example in which each of them can win, a simulation with the `agpop` data,
-and an app.
+population mean $\bar{y}_U$: their variances, a toy example in which each of them can win, a simulation with
+the `agpop` data, and an app. Working with the mean rather than the total keeps the numbers small; the
+estimators of the total $t=N\bar{y}_U$ are $N$ times those of the mean, with $N^2$ times the variances, so
+the comparison is the same.
 
 ### Theory {#sec-ups-compare-theory}
 
 The sample average and the ratio estimator use a simple random sample (SRS) $\mathcal{S}$ of $n$ units drawn
-without replacement; HH uses $n$ draws with replacement, with selection probabilities $\psi_i=x_i/t_x$. The
-ratio estimator and HH are best compared through the **residuals about the line through the origin**,
+without replacement; HH uses $n$ draws with replacement, with selection probabilities $\psi_i=x_i/t_x$. Write
+$w^x_i=x_i/\bar{x}_U=N\psi_i$ for the size of unit $i$ relative to the average, as in @sec-ups-hh-theory,
+so that $w^x_i=1$ for a unit of average size. The ratio estimator and HH are best compared through the
+**residuals about the line through the origin**,
 $$
-d_i=y_i-Bx_i,\qquad B=\frac{t}{t_x},\qquad \sum_{i=1}^N d_i=t-Bt_x=0 .
+d_i=y_i-Bx_i,\qquad B=\frac{t}{t_x}=\frac{\bar{y}_U}{\bar{x}_U},\qquad \sum_{i=1}^N d_i=t-Bt_x=0 .
 $$
 
-* The **sample average** ignores $x_i$: $\hat{t}_{\mathrm{avg}}=N\bar{y}$, with the SRS variance
+* The **sample average** ignores $x_i$: $\hat{\bar{y}}_{\mathrm{avg}}=\bar{y}$, with the SRS variance
   $$
-  V(\hat{t}_{\mathrm{avg}})=\left(1-\frac nN\right)\frac{N^2S_y^2}{n},\qquad
+  V(\bar{y})=\left(1-\frac nN\right)\frac{S_y^2}{n},\qquad
   S_y^2=\frac{1}{N-1}\sum_{i=1}^N\left(y_i-\bar{y}_U\right)^2 .
   $$
-* The **ratio estimator** (@sec-ratio-theory) is $\hat{t}_r=t_x\,\bar{y}/\bar{x}$, and its (large-$n$)
-  variance is the SRS variance of the residuals, $\left(1-\frac nN\right)N^2S_d^2/n$ with
-  $S_d^2=\frac{1}{N-1}\sum_{i=1}^N d_i^2$. Since an SRS gives every unit the same selection probability
-  $1/N$, it can be written in the same form as the HH variance below:
+* The **ratio estimator** (@sec-ratio-theory) is $\hat{\bar{y}}_r=\bar{x}_U\,\bar{y}/\bar{x}$, and its
+  (large-$n$) variance is the SRS variance of the residuals,
   $$
-  V(\hat{t}_r)\approx\left(1-\frac nN\right)\frac{N}{N-1}\cdot\frac1n\sum_{i=1}^N\frac{d_i^2}{1/N}
-  \approx\left(1-\frac nN\right)\frac1n\sum_{i=1}^N\frac{d_i^2}{1/N}.
+  V(\hat{\bar{y}}_r)\approx\left(1-\frac nN\right)\frac{S_d^2}{n},\qquad
+  S_d^2=\frac{1}{N-1}\sum_{i=1}^N d_i^2 .
   $$
-* The **HH estimator** is $\hat{t}_{\mathrm{HH}}=\frac1n\sum_{j=1}^n y_j^*/\psi_j^*$ (@sec-ups-hh-psi), with
-  variance $\frac1n\sum_{i=1}^N\psi_i\left(y_i/\psi_i-t\right)^2$. With $\psi_i=x_i/t_x$, each one-draw
-  deviation is a scaled residual,
+* The **HH estimator** of the mean is $\hat{t}_{\mathrm{HH}}/N$ (@sec-ups-hh-psi). Since $N\psi_i=w^x_i$,
+  it is the average of the draws' values divided by their relative sizes,
   $$
-  \frac{y_i}{\psi_i}-t=\frac{t_x}{x_i}\left(y_i-\frac{t}{t_x}\,x_i\right)=\frac{d_i}{\psi_i},
+  \hat{\bar{y}}_{\mathrm{HH}}=\frac1n\sum_{j=1}^n\frac{y_j^*}{N\psi_j^*}=\frac1n\sum_{j=1}^n\frac{y_j^*}{w^{x*}_j},
+  \qquad
+  V(\hat{\bar{y}}_{\mathrm{HH}})=\frac1n\sum_{i=1}^N\psi_i\left(\frac{y_i}{w^x_i}-\bar{y}_U\right)^2 .
+  $$
+  Each one-draw deviation is a scaled residual,
+  $$
+  \frac{y_i}{w^x_i}-\bar{y}_U=\frac{\bar{x}_U}{x_i}\left(y_i-\frac{\bar{y}_U}{\bar{x}_U}\,x_i\right)=\frac{d_i}{w^x_i},
   \qquad\text{so}\qquad
-  V(\hat{t}_{\mathrm{HH}})=\frac1n\sum_{i=1}^N\frac{d_i^2}{\psi_i}.
+  V(\hat{\bar{y}}_{\mathrm{HH}})=\frac1n\sum_{i=1}^N\frac{w^x_i}{N}\,\frac{d_i^2}{(w^x_i)^2}
+  =\frac{1}{nN}\sum_{i=1}^N\frac{d_i^2}{w^x_i}.
   $$
 
-| Estimator | Estimator of $t$ | Variance | $x_i$ is used at | Unbiased? |
+| Estimator | Estimator of $\bar{y}_U$ | Variance | $x_i$ is used at | Unbiased? |
 |:---|:--:|:--:|:---|:---|
-| Sample average (SRS) | $\hat{t}_{\mathrm{avg}}=N\bar{y}$ | $\left(1-\dfrac{n}{N}\right)\dfrac{N^2S_y^2}{n}$ | not used | yes |
-| Ratio (SRS) | $\hat{t}_r=t_x\,\dfrac{\bar{y}}{\bar{x}}$ | $\approx\left(1-\dfrac{n}{N}\right)\dfrac{1}{n}\sum\limits_{i=1}^N \dfrac{d_i^2}{1/N}$ | the **estimation** stage | slightly biased |
-| HH (UPSWR) | $\hat{t}_{\mathrm{HH}}=\dfrac1n\sum\limits_{j=1}^n \dfrac{y_j^*}{\psi_j^*}$ | $\dfrac{1}{n}\sum\limits_{i=1}^N \dfrac{d_i^2}{\psi_i}$ | the **design** stage, $\psi_i=x_i/t_x$ | exactly unbiased |
+| Sample average (SRS) | $\bar{y}$ | $\left(1-\dfrac{n}{N}\right)\dfrac{1}{n(N-1)}\sum\limits_{i=1}^N (y_i-\bar{y}_U)^2$ | not used | yes |
+| Ratio (SRS) | $\bar{x}_U\,\dfrac{\bar{y}}{\bar{x}}$ | $\approx\left(1-\dfrac{n}{N}\right)\dfrac{1}{n(N-1)}\sum\limits_{i=1}^N d_i^2$ | the **estimation** stage | slightly biased |
+| HH (UPSWR) | $\dfrac1n\sum\limits_{j=1}^n \dfrac{y_j^*}{w^{x*}_j}$ | $\dfrac{1}{nN}\sum\limits_{i=1}^N \dfrac{d_i^2}{w^x_i}$ | the **design** stage, $\psi_i=x_i/t_x$ | exactly unbiased |
 
-: Estimators of the total $t$ from SRS and UPSWR samples of $n$ units, with $d_i=y_i-Bx_i$. {#tbl-ups-compare}
+: Estimators of the mean $\bar{y}_U$ from SRS and UPSWR samples of $n$ units, with $d_i=y_i-Bx_i$ and $w^x_i=x_i/\bar{x}_U$. {#tbl-ups-compare}
 
-For the mean, divide the estimators by $N$ and the variances by $N^2$; for $B=t/t_x$, divide by $t_x$ and
-$t_x^2$.
+For the total, multiply the estimators by $N$ and the variances by $N^2$; for $B=\bar{y}_U/\bar{x}_U$, divide
+by $\bar{x}_U$ and $\bar{x}_U^2$.
 
-**On a common scale.** The ratio and HH variances differ only in the selection probability that divides
-$d_i^2$: $1/N$ for every unit in an SRS, $\psi_i$ under UPSWR. Writing the sample average the same way,
-$N^2S_y^2/n\approx\frac1n\sum_{i=1}^N(y_i-\bar{y}_U)^2/(1/N)$, and ignoring the finite population correction,
-each variance is $\frac1n$ times a sum over the units of one term, a squared deviation divided by the unit's
-selection probability:
+**On a common scale.** Ignoring the finite population correction and the difference between $N-1$ and $N$,
+each variance is $\frac{1}{nN}$ times a sum over the units of one term, a squared deviation divided by the
+unit's relative size, which is $1$ for every unit in an SRS:
 
-| Estimator | Term of unit $i$ | Same, as $N\times$ (squared deviation) / (relative size) | Spread of $y$ about |
-|:---|:---|:---|:---|
-| Sample average | $\dfrac{(y_i-\bar{y}_U)^2}{1/N}$ | $\dfrac{N(y_i-\bar{y}_U)^2}{1}$ | the flat line $\bar{y}_U$ |
-| Ratio | $\dfrac{d_i^2}{1/N}$ | $\dfrac{N\,d_i^2}{1}$ | the line $y=Bx$ |
-| HH | $\dfrac{d_i^2}{\psi_i}$ | $\dfrac{N\,d_i^2}{x_i/\bar{x}_U}=\dfrac{N\,d_i^2}{w^x_i}$ | the line $y=Bx$ |
+| Estimator | Term of unit $i$ | Spread of $y$ about |
+|:---|:---|:---|
+| Sample average | $(y_i-\bar{y}_U)^2$ | the flat line $\bar{y}_U$ |
+| Ratio | $d_i^2$ | the line $y=Bx$ |
+| HH | $d_i^2/w^x_i$ | the line $y=Bx$ |
 
-Because $\psi_i=x_i/t_x=\frac1N\,x_i/\bar{x}_U$, the last column shows the contrast most directly: the three terms
-share the factor $N$ and differ only in what divides the squared deviation, namely $1$ for the two SRS
-estimators and the relative size $w^x_i=x_i/\bar{x}_U$ for HH.
+So the three estimators are compared through the three sums
+$$
+\sum_{i=1}^N(y_i-\bar{y}_U)^2,\qquad \sum_{i=1}^N d_i^2,\qquad \sum_{i=1}^N\frac{d_i^2}{w^x_i}.
+$$
 
 **Ratio versus average.** Since $y_i-\bar{y}_U=d_i+B(x_i-\bar{x}_U)$, the two terms differ by
 $B(x_i-\bar{x}_U)$. When $y_i$ is roughly proportional to $x_i$, the residuals $d_i$ are small and the spread
@@ -566,8 +573,8 @@ the residual $d_i=(y_i-\bar{y}_U)-B(x_i-\bar{x}_U)$ *adds* the spread of $x$ to 
 average does better.
 
 **HH versus ratio.** Both use the same squared residuals $d_i^2$; they differ only in what they are divided
-by, the equal probability $1/N$ for the ratio estimator and $\psi_i$ for HH. A unit larger than average
-($\psi_i>1/N$) has its residual **downweighted** under HH, and a smaller one upweighted. The reason is that
+by, $1$ for the ratio estimator and the relative size $w^x_i$ for HH. A unit larger than average
+($w^x_i>1$) has its residual **downweighted** under HH, and a smaller one upweighted. The reason is that
 HH gives equal weights to the draws because the large units are already drawn more often, whereas the SRS
 estimators give every unit the same chance. UPSWR therefore wins when the large residuals $d_i$ belong to the
 large units, that is, when the spread of $y_i$ about the line grows with $x_i$, as it does for county
@@ -578,8 +585,8 @@ average. The toy example in @sec-ups-toy illustrates these cases.
 **When does UPS beat the ratio estimator?** Ignoring the finite population correction, the difference of the
 two variances is a single sum,
 $$
-V(\hat{t}_r)-V(\hat{t}_{\mathrm{HH}})\approx\frac1n\sum_{i=1}^N d_i^2\left(N-\frac{1}{\psi_i}\right)
-=\frac Nn\sum_{i=1}^N d_i^2\left(1-\frac{\bar{x}_U}{x_i}\right),
+V(\hat{\bar{y}}_r)-V(\hat{\bar{y}}_{\mathrm{HH}})\approx\frac{1}{nN}\sum_{i=1}^N d_i^2\left(1-\frac{1}{w^x_i}\right)
+=\frac{1}{nN}\sum_{i=1}^N d_i^2\left(1-\frac{\bar{x}_U}{x_i}\right),
 $$
 so HH has the smaller variance exactly when
 $$
@@ -630,65 +637,67 @@ below confirm.
 ### Toy Example: Four Supermarkets {#sec-ups-toy}
 
 A town has four supermarkets, with floor areas $x_i$ from $100\,\text{m}^2$ to $1000\,\text{m}^2$, so
-$t_x=1600$, and the selection probabilities are $\psi_i=x_i/t_x=0.0625,\,0.125,\,0.1875,\,0.625$, against
-$1/N=0.25$ for each store in an SRS. We want to estimate the total
-monthly sales $t$ of the four stores; $B=t/t_x$ is the sales per square metre, and the line $y=Bx$ gives the
-residuals $d_i=y_i-Bx_i$.
+$t_x=1600$ and $\bar{x}_U=400$. The relative sizes are $w^x_i=x_i/\bar{x}_U=0.25,\,0.5,\,0.75,\,2.5$, that is,
+selection probabilities $\psi_i=w^x_i/N=0.0625,\,0.125,\,0.1875,\,0.625$, against $1/N=0.25$ for each store in
+an SRS. We want to estimate the mean monthly sales $\bar{y}_U$ per store; $B=\bar{y}_U/\bar{x}_U$ is the sales
+per square metre, and the line $y=Bx$ gives the residuals $d_i=y_i-Bx_i$.
 
-To compare the three estimators of $t$ in
-@sec-ups-compare, we work out their variances for a **single draw** ($n=1$); for $n$ draws, each is divided
-by $n$. For the two SRS estimators we ignore the finite population correction, so a single draw has the
-variance of one value drawn with equal probabilities $1/N$ (hence the divisor $N$ rather than $N-1$). The
-one-draw variance of each estimator is the sum over the stores of its term:
+To compare the three estimators of $\bar{y}_U$ in @sec-ups-compare, we ignore the finite population
+correction and the difference between $N-1$ and $N$. Each variance is then $\frac{1}{nN}$ times a sum over the
+stores, so it suffices to compare the three sums:
 
 | Estimator | Design | Term of store $i$ |
 |:---|:---|:---|
-| Sample average | SRS | $N(y_i-\bar{y}_U)^2$ |
-| Ratio | SRS | $N\,d_i^2$ |
-| HH | PPS, $\psi_i=x_i/t_x$ | $d_i^2/\psi_i=N\,d_i^2/w^x_i$, with $w^x_i=x_i/\bar{x}_U$ |
+| Sample average | SRS | $(y_i-\bar{y}_U)^2$ |
+| Ratio | SRS | $d_i^2$ |
+| HH | PPS, $\psi_i=x_i/t_x$ | $d_i^2/w^x_i$ |
 
-For each population below, a single table works out the three variances side by side; the **Variance** row
-is the sum of each column.
+For each population below, a single table works out the three sums side by side. The **Sum** row adds up each
+column, and the **Variance** row divides the sums by $N=4$, giving the variances for a single draw ($n=1$);
+for $n$ draws, divide them by $n$.
 
 ```{r toy-functions}
 #| cache: false
 #| echo: false
-# One working table for the three one-draw variances of the estimators of t: sample average, ratio, HH
+# One working table for the three variances of the estimators of the mean: sample average, ratio, HH
 toy_table <- function(store, x, y) {
   N <- length(x)
   B <- sum(y) / sum(x)
   psi <- x / sum(x)
+  w <- x / mean(x)
   d <- y - B * x
-  tab <- data.frame(Store = store, x = x, y = y, psi = psi, w = x / mean(x), d = d,
-                    dy2 = N * (y - mean(y))^2,
-                    r = N * d^2,
-                    h = d^2 / psi)
-  vr <- data.frame(Store = "**Variance** (Sum)", x = sum(x), y = sum(y), psi = sum(psi), w = sum(tab$w), d = sum(d),
+  tab <- data.frame(Store = store, x = x, y = y, psi = psi, w = w, d = d,
+                    dy2 = (y - mean(y))^2,
+                    r = d^2,
+                    h = d^2 / w)
+  sm <- data.frame(Store = "**Sum**", x = sum(x), y = sum(y), psi = sum(psi), w = sum(w), d = sum(d),
                    dy2 = sum(tab$dy2), r = sum(tab$r), h = sum(tab$h))
-  rbind(tab, vr)
+  vr <- data.frame(Store = "**Variance** (Sum/$N$)", x = NA, y = NA, psi = NA, w = NA, d = NA,
+                   dy2 = sm$dy2 / N, r = sm$r / N, h = sm$h / N)
+  rbind(tab, sm, vr)
 }
 
 show_toy_table <- function(tab) {
   options(knitr.kable.NA = "")
   knitr::kable(tab, digits = c(0, 0, 0, 4, 2, 2, 1, 1, 1),
-               format.args = list(big.mark = ","),
+               format.args = list(big.mark = ","), row.names = FALSE,
                col.names = c("Store", "$x_i$", "$y_i$", "$\\psi_i=x_i/t_x$", "$w^x_i=x_i/\\bar{x}_U$",
-                             "$d_i=y_i-Bx_i$", "$N(y_i-\\bar{y}_U)^2$", "$N\\,d_i^2$",
-                             "$\\dfrac{d_i^2}{\\psi_i}=\\dfrac{N d_i^2}{w^x_i}$"))
+                             "$d_i=y_i-Bx_i$", "$(y_i-\\bar{y}_U)^2$", "$d_i^2$",
+                             "$d_i^2/w^x_i$"))
 }
 
-# The Variance row: sample average, ratio, HH
+# The Sum row: sample average, ratio, HH
 toy_var <- function(tab) {
-  v <- tab[nrow(tab), c("dy2", "r", "h")]
+  v <- tab[nrow(tab) - 1, c("dy2", "r", "h")]
   setNames(unlist(v), c("mean", "ratio", "HH"))
 }
 ```
 
 **Sales proportional to floor area.** The monthly sales (thousands of dollars) are nearly proportional
 to the floor areas, as in the slides for this chapter. Here $t=300$, $\bar{y}_U=75$ and
-$B=300/1600=0.1875$.
+$B=75/400=0.1875$.
 
-The working table for the three one-draw variances:
+The working table for the three variances:
 
 ```{r toy-good}
 #| cache: false
@@ -701,24 +710,22 @@ v_good <- toy_var(tab_good)
 show_toy_table(tab_good)
 ```
 
-The sample average ignores the floor areas, and its variance,
-`r format(signif(v_good[["mean"]], 3), big.mark = ",")`, is dominated by store D, whose sales are far from
+The sample average ignores the floor areas, and its sum,
+`r format(round(v_good[["mean"]]), big.mark = ",")`, is dominated by store D, whose sales are far from
 $\bar{y}_U=75$. The ratio estimator measures each store against the line $y=Bx$ instead, that is, it looks
-at the residuals $d_i$, which cuts the variance to `r format(signif(v_good[["ratio"]], 3), big.mark = ",")`.
+at the residuals $d_i$, which cuts the sum to `r format(round(v_good[["ratio"]], 1), big.mark = ",")`.
 HH uses the same residuals, but the largest term of the ratio estimator, store D's
-`r format(round(tab_good$r[4], 1), big.mark = ",")`, belongs to the largest store, with $\psi_D=0.625$, much
-larger than $1/N=0.25$: HH divides $d_D^2$ by $\psi_D$ instead of $1/N$, giving
-`r format(round(tab_good$h[4], 1), big.mark = ",")`. The small stores' terms grow, since their $\psi_i$ are
-below $1/N$, but they are small, and the HH variance drops to `r format(signif(v_good[["HH"]], 3), big.mark = ",")`,
-about `r round(100 * v_good[["HH"]] / v_good[["mean"]])`% of that of the sample average. (Dividing by
-$N^2=16$ gives the variances of the estimates of the mean sales per store,
-`r format(round(v_good[["mean"]] / 16), big.mark = ",")`, `r format(round(v_good[["ratio"]] / 16, 1), big.mark = ",")`
-and `r format(round(v_good[["HH"]] / 16, 1), big.mark = ",")`.)
+`r format(round(tab_good$r[4], 1), big.mark = ",")`, belongs to the largest store, with $w^x_D=2.5$:
+HH divides $d_D^2$ by $2.5$, giving `r format(round(tab_good$h[4], 1), big.mark = ",")`. The small stores'
+terms grow, since their $w^x_i$ are below $1$, but they are small, and the HH sum drops to
+`r format(round(v_good[["HH"]], 1), big.mark = ",")`, about
+`r round(100 * v_good[["HH"]] / v_good[["mean"]])`% of that of the sample average. (Multiplying the
+variances by $N^2=16$ gives those of the estimators of the total $t$.)
 
 **Sales not related to floor area: a poor choice of $\psi_i$.** Now suppose the sales are about the same
 in all four stores, for example because the large store D is a warehouse outlet with few customers, while
-the total is still $t=300$, so $B=0.1875$ again. The floor area is then a poor size variable, but we still
-draw with $\psi_i=x_i/t_x$:
+the mean is still $\bar{y}_U=75$, so $B=0.1875$ again. The floor area is then a poor size variable, but we
+still draw with $\psi_i=x_i/t_x$:
 
 ```{r toy-bad}
 #| cache: false
@@ -729,13 +736,13 @@ v_bad <- toy_var(tab_bad)
 show_toy_table(tab_bad)
 ```
 
-The ordering is reversed. The sales hardly vary, so the sample average has a tiny variance,
-`r format(signif(v_bad[["mean"]], 3), big.mark = ",", scientific = FALSE)`. The line $y=Bx$ fits the sales badly, so all the residuals $d_i$ are large,
-and the ratio estimator and HH, with variances `r format(signif(v_bad[["ratio"]], 3), big.mark = ",")` and
-`r format(signif(v_bad[["HH"]], 3), big.mark = ",")`, are more than
+The ordering is reversed. The sales hardly vary, so the sample average has a tiny sum,
+`r format(round(v_bad[["mean"]]), big.mark = ",", scientific = FALSE)`. The line $y=Bx$ fits the sales badly, so all the residuals $d_i$ are large,
+and the ratio estimator and HH, with sums `r format(round(v_bad[["ratio"]]), big.mark = ",")` and
+`r format(round(v_bad[["HH"]]), big.mark = ",")`, are more than
 `r floor(min(v_bad[c("ratio", "HH")]) / v_bad[["mean"]])` times worse than the sample average. Dividing by
-$\psi_i$ instead of $1/N$ helps little: it downweights the large negative residual of store D, but upweights
-the positive residuals of the small stores, by $0.25/0.0625=4$ for store A. Unequal probability sampling is only as good
+$w^x_i$ helps little: it downweights the large negative residual of store D, but upweights
+the positive residuals of the small stores, by $1/w^x_A=4$ for store A. Unequal probability sampling is only as good
 as the size variable used to construct $\psi_i$: before using PPS, check that $y_i$ is roughly
 proportional to $x_i$.
 
